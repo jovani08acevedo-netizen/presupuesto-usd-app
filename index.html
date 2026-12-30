@@ -284,7 +284,43 @@
   </div>
 
   <section id="tab-inicio">
-    <div class="card">
+    <div class="home-overview">
+      <div class="home-balance">
+        <div class="home-card-heading"><span><span class="home-icon" aria-hidden="true">▣</span> Balance del periodo</span><span class="home-tag" id="homePeriod">Mes</span></div>
+        <div class="home-card-body">
+          <div class="home-total" id="homeBalance">$0.00</div>
+          <p>Ingresos menos gastos registrados. No es un saldo bancario.</p>
+        </div>
+      </div>
+      <div class="home-metrics">
+        <div class="home-metric">
+          <div class="home-card-heading"><span><span class="home-icon home-icon-green" aria-hidden="true">◉</span> Gasto seguro</span></div>
+          <div class="home-card-body"><strong id="homeSafeSpend">—</strong><p>Hasta tu próximo ingreso</p></div>
+        </div>
+        <div class="home-metric">
+          <div class="home-card-heading"><span><span class="home-icon home-icon-blue" aria-hidden="true">↗</span> Gastos / ingresos</span></div>
+          <div class="home-card-body"><strong id="homeSpendingRate">—</strong><div class="home-progress" id="homeSpendingTrack" hidden><div id="homeSpendingFill"></div></div><p id="homeSpendingCaption">Registra ingresos para comparar.</p></div>
+        </div>
+      </div>
+      <div class="home-actions">
+        <button type="button" class="home-action primary" data-quick-type="gasto">↑ &nbsp; Gasto</button>
+        <button type="button" class="home-action" data-quick-type="ingreso">↓ &nbsp; Ingreso</button>
+        <button type="button" class="home-action home-action-more" data-shortcut="plan" aria-label="Ver plan de gasto seguro">···</button>
+      </div>
+    </div>
+
+    <div class="card home-activity">
+      <div class="row-top" style="margin-bottom:8px;">
+        <div><h2 class="section-title" style="margin:0;">Actividad reciente</h2><p class="section-caption" style="margin:5px 0 0;">Consulta y administra tus movimientos</p></div>
+        <div class="filters">
+          <select id="txFilter" aria-label="Filtrar movimientos"><option value="todos">Todos</option><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select>
+          <input type="search" id="buscarTx" placeholder="Buscar..." aria-label="Buscar movimientos" style="max-width:170px;padding:8px 10px;font-size:12px;">
+        </div>
+      </div>
+      <div class="list" id="txList"></div>
+    </div>
+
+    <div class="card" id="panoramaDetails">
       <div class="row-top" style="margin-bottom:14px;">
         <div><h2 class="section-title">Tu panorama</h2><p class="section-caption" style="margin:5px 0 0;">Ingresos y gastos registrados, no saldo bancario</p></div>
         <span class="pill" id="monthLabel"></span>
@@ -354,16 +390,6 @@
       </form>
     </div>
 
-    <div class="card">
-      <div class="row-top" style="margin-bottom:8px;">
-        <div><h2 class="section-title" style="margin:0;">Actividad reciente</h2><p class="section-caption" style="margin:5px 0 0;">Consulta y administra tus movimientos</p></div>
-        <div class="filters">
-          <select id="txFilter" aria-label="Filtrar movimientos"><option value="todos">Todos</option><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select>
-          <input type="search" id="buscarTx" placeholder="Buscar..." aria-label="Buscar movimientos" style="max-width:170px;padding:8px 10px;font-size:12px;">
-        </div>
-      </div>
-      <div class="list" id="txList"></div>
-    </div>
   </section>
 
   <section id="tab-analisis" class="hidden">
