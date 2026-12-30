@@ -1,0 +1,39 @@
+.period-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.period-btn { min-height: 44px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 16px; cursor: pointer; }
+.period-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.week-picker { max-width: 220px; margin-bottom: 10px; }
+.income-details { margin-top: 12px; }
+.income-estimate { grid-column: 1 / -1; margin: 0; }
+.chart-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 24px; }
+.chart-heading h3 { font-size: 15px; margin: 0; }
+.flow-chart { display: flex; gap: 6px; height: 150px; margin-top: 12px; }
+.chart-month { display: flex; flex: 1; min-width: 0; align-items: center; flex-direction: column; justify-content: end; gap: 5px; background: transparent; color: var(--muted); border: 0; cursor: pointer; font-size: 10px; padding: 2px; }
+.chart-bars { height: 105px; width: 100%; display: flex; justify-content: center; align-items: end; gap: 3px; border-bottom: 1px solid var(--line); }
+.chart-bar { width: min(16px, 35%); border-radius: 5px 5px 0 0; }
+.chart-income { background: var(--accent); }
+.chart-expense { background: var(--warn); }
+.mobile-nav { display: none; }
+:focus-visible { outline: 3px solid #d99a36; outline-offset: 2px; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111b16; --card: #1c2a22; --text: #f1f7f2; --muted: #becfc2;
+  --line: #405447; --accent: #9bd5ac; --accent-soft: #293d30;
+  --ok: #9bd5ac; --warn: #efbd70; --bad: #ffaaa0; --shadow: none;
+}
+html[data-theme="dark"] .tabs { background: #283a2f; }
+html[data-theme="dark"] .tab { color: #d3e2d6; }
+html[data-theme="dark"] .tab.active { color: var(--text); }
+html[data-theme="dark"] .pill, html[data-theme="dark"] .kpi, html[data-theme="dark"] .item,
+html[data-theme="dark"] .insight, html[data-theme="dark"] input, html[data-theme="dark"] select { background: #24352b; color: var(--text); }
+html[data-theme="dark"] .btn:not(.secondary):not(.danger), html[data-theme="dark"] .period-btn.active { color: #102015; }
+html[data-theme="dark"] .btn.danger { background: #4a2d2b; }
+html[data-theme="dark"] .icon-btn { background: #31483a; color: var(--text); }
+html[data-theme="dark"] .icon-btn.delete { background: #4a2d2b; color: var(--bad); }
+@media (max-width: 700px) {
+  .wrap { padding-bottom: calc(env(safe-area-inset-bottom) + 105px); }
+  .mobile-nav { display: flex; align-items: center; justify-content: space-around; position: fixed; z-index: 20; bottom: 0; left: 0; right: 0; padding: 7px 3px calc(env(safe-area-inset-bottom) + 7px); background: var(--card); border-top: 1px solid var(--line); }
+  .mobile-nav button { flex: 1; min-height: 44px; border: 0; background: transparent; color: var(--text); padding: 4px 1px; font-size: 10px; font-weight: 650; cursor: pointer; }
+  .mobile-nav .quick-add { flex: 0 0 42px; min-height: 42px; border-radius: 50%; font-size: 26px; background: var(--accent); color: var(--card); }
+  .toast { bottom: calc(env(safe-area-inset-bottom) + 80px); max-width: 95vw; white-space: normal; }
+}
