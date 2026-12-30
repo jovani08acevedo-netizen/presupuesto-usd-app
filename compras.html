@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4f0">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>Vale &amp; Isac · Compras y recetas</title>
+<style>
+:root{color-scheme:light;--bg:#f5f4f0;--panel:#ffffff;--panel2:#fafbf8;--line:#e4e7df;--ink:#202b25;--muted:#77827a;--green:#356b52;--green2:#e8f0e9;--gold:#b47a28;--red:#b64e45}
+.logo{box-shadow:0 8px 18px rgba(53,107,82,.14)}
+.status,.back,.tabs,.card,.fixed-total,.dialog{box-shadow:0 12px 34px rgba(31,48,37,.055)}
+.status{background:#fff}.back{background:#fff}.tabs{background:#e9e9e2}.tab.active{background:#fff;color:#202b25}
+.card{background:#fff}.stat,.envelope{background:#f7f8f4}.meter,.mini-meter{background:#e9ece7}.fixed-total{background:rgba(255,255,255,.96);border-color:#dfe5dd;box-shadow:0 12px 38px rgba(31,48,37,.12)}
+.field input,.field select,.field textarea,.inline-price,.qty,.inline-form input,.inline-form select{background:#fbfbf9;border-color:#e4e7df;color:#202b25}
+.btn{background:#356b52;color:#fff}.btn.secondary{background:#e8f0e9;color:#356b52}.btn.ghost{background:#fff;color:#77827a}.btn.danger{background:#faedeb;color:#b64e45}
+.chip{background:#f7f8f4;color:#202b25}.chip.active{background:#faedeb;border-color:#d9aaa4;color:#963e36}.tag{background:#e8f0e9;color:#356b52}
+.hint{background:#f7f8f4;border-color:#e0e5dd;color:#5f6d64}.toast{background:#24352b;color:#fff}.modal{background:rgba(32,43,37,.38)}
+.recipe,.item{border-bottom-color:#edf0e9}.photo-thumb,.photo-empty{background:#f7f8f4}.dialog{background:#fff}
+:root{color-scheme:light;--bg:#f5f4f0;--panel:#ffffff;--panel2:#fafbf8;--line:#e4e7df;--ink:#202b25;--muted:#77827a;--green:#356b52;--green2:#e8f0e9;--gold:#b47a28;--red:#b64e45;--radius:20px;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.shell{max-width:820px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(var(--safe) + 110px)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px}.brand-name{font-weight:780;letter-spacing:-.03em}.top-actions{display:flex;align-items:center;gap:8px}.status{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--green)}.back{border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);padding:9px 11px;font-size:12px}.hero{margin:18px 0}.eyebrow{color:var(--green);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.13em}.hero h1{font-size:clamp(27px,7vw,39px);line-height:1.05;letter-spacing:-.05em;margin:8px 0}.hero p,.sub{color:var(--muted);font-size:13px;margin:0}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#1a211c;border:1px solid var(--line);border-radius:15px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(16px)}.tab{border:0;border-radius:11px;background:transparent;color:var(--muted);padding:11px 6px;font-size:13px;font-weight:700}.tab.active{background:#2b3a30;color:var(--green)}.view{display:none}.view.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-top:13px}.card h2{font-size:16px;letter-spacing:-.025em;margin:0 0 5px}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.big{font-size:31px;letter-spacing:-.05em;font-weight:800}.money{color:var(--green)}.warn{color:var(--gold)}.over{color:var(--red)}.meter{height:11px;background:#303c34;border-radius:99px;overflow:hidden;margin:12px 0 7px}.fill{height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .2s}.fill.warn{background:var(--gold)}.fill.over{background:var(--red)}.meter-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:var(--panel2);border-radius:14px;padding:12px}.stat span{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;font-size:16px;margin-top:3px}.envelopes{display:grid;gap:9px;margin-top:13px}.envelope{padding:12px;background:var(--panel2);border-radius:14px}.env-top{display:flex;justify-content:space-between;gap:8px;font-size:13px}.env-top small{color:var(--muted)}.mini-meter{height:5px;background:#39443d;border-radius:9px;overflow:hidden;margin-top:9px}.mini-fill{height:100%;background:var(--green);border-radius:9px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}.field input,.field select,.field textarea,.inline-price,.qty{width:100%;border:1px solid var(--line);background:#121a15;color:var(--ink);padding:11px 12px;border-radius:12px;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green)}input[type=number]{inputmode:decimal}.btn{border:0;border-radius:12px;padding:12px 14px;background:var(--green);color:#102017;font-weight:800;font-size:13px}.btn.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--ink)}.btn.ghost{padding:8px 10px;background:transparent;color:var(--muted);border:1px solid var(--line)}.btn.danger{background:#402322;color:#ffc1b8}.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fixed-total{position:fixed;z-index:8;bottom:calc(var(--safe) + 9px);left:50%;transform:translateX(-50%);width:min(780px,calc(100% - 24px));padding:12px 14px;background:#17231b;border:1px solid #49634f;border-radius:17px;box-shadow:0 12px 38px #0008;backdrop-filter:blur(16px)}.fixed-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.fixed-title{font-size:11px;color:var(--muted)}.fixed-value{font-size:18px;font-weight:800}.fixed-meter{height:5px;margin-top:7px}.section-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}.section-row h2{font-size:15px;margin:0}.item{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #2a352d}.item:last-child{border-bottom:0}.check{width:23px;height:23px;accent-color:var(--green)}.item-name{font-size:13px;font-weight:700}.item-meta{font-size:11px;color:var(--muted);margin-top:2px}.item.checked .item-name{text-decoration:line-through;color:var(--muted)}.item-controls{display:flex;align-items:center;gap:5px}.qty{width:55px;padding:7px 6px;text-align:center;font-size:12px}.inline-price{width:75px;padding:7px 6px;font-size:12px;text-align:right}.remove{border:0;background:transparent;color:var(--muted);padding:5px;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.chip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:7px 10px;border-radius:999px;font-size:11px}.chip.active{border-color:var(--red);background:#402322;color:#ffc1b8}.inline-form{display:grid;grid-template-columns:minmax(0,1fr) 88px auto;gap:7px;margin-top:12px}.inline-form input{min-width:0;background:#121a15;border:1px solid var(--line);border-radius:11px;color:var(--ink);padding:10px;font-size:12px}.empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:12px}.recipe{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #2a352d}.recipe:last-child{border:0}.photo-thumb{width:76px;height:76px;object-fit:cover;border-radius:14px;background:var(--panel2)}.photo-empty{display:grid;place-items:center;color:var(--muted);font-size:22px}.recipe h3{margin:0;font-size:14px}.recipe p{margin:3px 0;color:var(--muted);font-size:11px}.tag{display:inline-block;color:var(--green);font-size:10px;background:#20372a;padding:3px 7px;border-radius:99px}.recipe-actions{display:flex;flex-direction:column;gap:5px}.recipe-actions button{font-size:10px;padding:7px}.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0}.modal.open{display:flex}.dialog{width:min(680px,100%);max-height:92dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px calc(var(--safe) + 20px)}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.dialog-head h2{margin:0;font-size:18px}.photo-preview{width:100%;height:160px;object-fit:cover;border-radius:14px;background:var(--panel2);margin-top:8px}.hidden{display:none!important}.hint{border:1px solid #485444;background:#20291f;border-radius:13px;padding:12px;color:#d9e3d3;font-size:12px;margin-top:11px}.offline{color:var(--gold)}.toast{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);background:#e8f4e9;color:#122218;padding:10px 15px;border-radius:999px;font-size:12px;font-weight:750;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}.toast.show{opacity:1}.fine{font-size:10px;color:var(--muted);line-height:1.45;margin-top:10px}
+@media(min-width:700px){.shell{padding-top:30px}.tabs{position:static;width:430px}.card{padding:21px}.fixed-total{bottom:20px}.modal{align-items:center;padding:15px}.dialog{border-radius:22px;max-height:88vh}.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.shop-grid .section-row{grid-column:1/-1}.recipe{grid-template-columns:84px minmax(0,1fr) auto}}
+@media(max-width:420px){.shell{padding-left:13px;padding-right:13px}.card{padding:14px}.top-actions .status{font-size:0}.top-actions .dot{margin:0}.quick{gap:5px}.stat{padding:10px 8px}.stat strong{font-size:14px}.item{grid-template-columns:24px minmax(0,1fr) auto;gap:7px}.item-controls{gap:3px}.inline-price{width:66px}.qty{width:47px}.recipe{grid-template-columns:62px minmax(0,1fr) auto;gap:8px}.photo-thumb{width:62px;height:62px}.recipe-actions button{padding:6px}.field-grid{gap:8px}}
+.inline-form{grid-template-columns:minmax(0,1fr) 110px;}.inline-form>*{min-width:0}.inline-form input,.inline-form select{min-width:0;background:#121a15;border:1px solid var(--line);border-radius:11px;color:var(--ink);padding:10px;font-size:12px}.mini-fill.warn{background:var(--gold)}.mini-fill.over{background:var(--red)}.photo-drop{border:1px dashed #647a69;border-radius:14px;padding:12px}.photo-drop.drag{background:#20372a}.photo-gallery{display:flex;gap:7px;overflow:auto;margin-top:8px}.photo-tile{position:relative;flex:0 0 64px;height:64px}.photo-tile img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid transparent}.photo-tile.selected img{border-color:var(--green)}.photo-tile button{position:absolute;right:-3px;top:-3px;border:0;border-radius:50%;background:#492522;color:white;width:22px;height:22px}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand"><img class="logo" src="./icon.svg" alt=""><div class="brand-name">Vale &amp; Isac</div></div>
+    <div class="top-actions"><span class="status" id="networkStatus"><i class="dot"></i><span>En línea</span></span><a class="back" href="./">← Finanzas</a></div>
+  </header>
+  <div class="hero"><div class="eyebrow">Despensa con intención</div><h1>Compras, presupuesto<br>y recetas.</h1><p>Una lista clara para resolver la compra sin perder de vista tu semana.</p></div>
+  <nav class="tabs" aria-label="Sección de compras">
+    <button class="tab active" data-view="budget">Presupuesto</button>
+    <button class="tab" data-view="list">Lista <span id="listCount"></span></button>
+    <button class="tab" data-view="recipes">Recetas</button>
+  </nav>
+
+  <section class="view active" id="view-budget">
+    <article class="card">
+      <div class="card-head"><div><h2>Semana en números</h2><p class="sub" id="weekLabel"></p></div><span class="tag">USD · semanal</span></div>
+      <div class="field-grid">
+        <div class="field"><label for="weeklyIncome">Ingreso base de la semana</label><input id="weeklyIncome" type="number" inputmode="decimal" step=".01" min="0" aria-label="Ingreso base semanal en dólares"></div>
+        <div class="field"><label for="foodBudget">Presupuesto de comida</label><input id="foodBudget" type="number" inputmode="decimal" step=".01" min="0" aria-label="Presupuesto semanal de comida"></div>
+      </div>
+      <div class="quick">
+        <div class="stat"><span>Ingreso</span><strong id="incomeStat">$900.00</strong></div>
+        <div class="stat"><span>Comida libre</span><strong id="availableStat">$100.00</strong></div>
+        <div class="stat"><span>En el carrito</span><strong id="cartStat">$0.00</strong></div>
+      </div>
+      <div class="section-row"><h2>Comida de esta semana</h2><strong id="foodProgressLabel" class="money">$0.00 / $100.00</strong></div>
+      <div class="meter"><div class="fill" id="foodProgress"></div></div>
+      <div class="meter-legend"><span>Gastado + carrito estimado</span><span id="remainingLabel">$100.00 restantes</span></div>
+    </article>
+    <article class="card"><div class="card-head"><div><h2>Sobres semanales</h2><p class="sub">Ajusta cada monto; el aviso aparece al acercarte al límite.</p></div></div>
+      <div class="envelopes" id="envelopes"></div>
+      <div class="fine">Los sobres son una guía de presupuesto. Los montos reales se actualizan con los movimientos que registres en la sección principal.</div>
+    </article>
+    <article class="card"><h2>Conciliar ticket</h2><p class="sub">Compara el total real del recibo con lo estimado en la lista.</p>
+      <div class="field-grid"><div class="field"><label for="receiptImage">Foto del ticket (cámara o galería)</label><input id="receiptImage" type="file" accept="image/*" capture="environment"></div><div class="field"><label for="receiptTotal">Total real del ticket ($)</label><input id="receiptTotal" type="number" inputmode="decimal" step=".01" min="0" placeholder="0.00"></div></div>
+      <img id="receiptPreview" class="photo-preview hidden" alt="Vista previa del ticket">
+      <div class="btn-row"><button class="btn" id="reconcileBtn">Comparar con carrito</button></div>
+      <div class="hint" id="receiptResult">El prototipo conserva la captura de foto y permite conciliar el total manualmente. El OCR automático requiere integrar un motor de reconocimiento.</div>
+    </article>
+    <article class="card"><h2>Ayuda inteligente, sin estorbar</h2><p class="sub">Sugerencias editables que funcionan sin conexión; no se envían fotos ni datos a un servicio de IA.</p><div class="chips">
+      <button class="chip" data-assist="photo">Analizar foto de platillo</button><button class="chip" data-assist="pantry">Completar despensa para receta</button><button class="chip" data-assist="budget">Ajustar menú a $100</button>
+    </div><div class="hint hidden" id="assistResult"></div></article>
+  </section>
+
+  <section class="view" id="view-list">
+    <div class="fixed-total"><div class="fixed-line"><div><div class="fixed-title">TOTAL DEL CARRITO · TOCA PARA VER LISTA</div><div class="fixed-value"><span id="stickyTotal">$0.00</span><span class="fixed-title"> / </span><span id="stickyBudget">$100.00</span></div></div><button class="btn secondary" id="clearChecked">Quitar agarrados</button></div><div class="meter fixed-meter"><div class="fill" id="stickyProgress"></div></div></div>
+    <article class="card"><div class="card-head"><div><h2>Compra de la semana</h2><p class="sub">Toca la casilla al poner cada artículo en el carrito.</p></div><button class="btn ghost" id="resetList">Restaurar lista ejemplo</button></div>
+      <div class="chips" id="exclusionChips"></div>
+      <div class="inline-form"><input id="newItemName" placeholder="Añadir artículo…" aria-label="Artículo nuevo"><select id="newItemCategory" aria-label="Categoría del artículo"><option>Despensa y granos</option><option>Proteínas</option><option>Frutas y verduras</option></select><input id="newItemPrice" type="number" inputmode="decimal" step=".01" min="0" placeholder="$ precio" aria-label="Precio estimado"><button class="btn" id="addItem">Añadir</button></div>
+      <div class="shop-grid" id="shoppingItems"></div>
+      <p class="fine">Precios de referencia aportados para el prototipo; cambian por tienda, fecha, presentación e impuestos. Captura el precio real en el campo de cada artículo.</p>
+    </article>
+  </section>
+
+  <section class="view" id="view-recipes">
+    <article class="card"><div class="card-head"><div><h2>Recetas de ustedes</h2><p class="sub">Guarda ideas, fotos, porciones y costo para planear la semana.</p></div><button class="btn" id="newRecipe">＋ Receta</button></div>
+      <div class="chips" id="recipeFilters"></div><div id="recipeList"></div>
+      <div class="empty hidden" id="recipeEmpty">Aún no hay recetas en esta categoría. Agrega una con el botón de arriba.</div>
+    </article>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <form class="dialog" id="recipeForm">
+    <div class="dialog-head"><h2 id="modalTitle">Nueva receta</h2><button class="btn ghost" type="button" id="closeRecipe">Cerrar</button></div>
+    <input id="recipeId" type="hidden">
+    <div class="field-grid">
+      <div class="field"><label for="recipeName">Nombre del platillo</label><input id="recipeName" required maxlength="80" placeholder="Bowl de pollo"></div>
+      <div class="field"><label for="recipeCategory">Momento</label><select id="recipeCategory"><option>Desayuno</option><option>Comida</option><option>Cena</option><option>Meal prep · turno nocturno</option></select></div>
+      <div class="field"><label for="recipeServings">Porciones</label><input id="recipeServings" type="number" inputmode="numeric" step="1" min="1" value="2" required></div>
+      <div class="field"><label for="recipeCost">Costo total estimado ($)</label><input id="recipeCost" type="number" inputmode="decimal" step=".01" min="0" value="0"></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label for="recipeIngredients">Ingredientes (uno por línea)</label><textarea id="recipeIngredients" rows="5" placeholder="Pollo&#10;Arroz&#10;Brócoli"></textarea></div>
+    <div class="field photo-drop" id="photoDrop" style="margin-top:10px"><label for="recipePhoto">Fotos del platillo · cámara, galería o arrastrar</label><input id="recipePhoto" type="file" accept="image/*" capture="environment" multiple><div class="photo-gallery" id="photoGallery"></div><img id="recipePreview" class="photo-preview hidden" alt="Vista previa de receta"></div>
+    <div class="btn-row"><button class="btn secondary hidden" id="rotatePhoto" type="button">↻ Girar</button><button class="btn secondary hidden" id="cropPhoto" type="button">□ Recortar</button><button class="btn secondary hidden" id="replacePhoto" type="button">Reemplazar seleccionada</button><button class="btn ghost hidden" id="removePhoto" type="button">Quitar seleccionada</button></div>
+    <div class="btn-row"><button class="btn" type="submit">Guardar receta</button><button class="btn secondary" id="cancelRecipe" type="button">Cancelar</button></div>
+    <p class="fine">Las fotos se reducen para guardar espacio y permanecen en este dispositivo.</p>
+  </form>
+</div>
+<div class="modal" id="assistantModal" role="dialog" aria-modal="true" aria-labelledby="assistantTitle">
+  <div class="dialog"><div class="dialog-head"><h2 id="assistantTitle">Sugerencia editable</h2><button class="btn ghost" type="button" id="closeAssistant">Cerrar</button></div><p class="sub">Asistente local de ejemplo. Revisa antes de añadir a la lista.</p><div class="field" style="margin-top:12px"><label for="suggestionText">Artículos sugeridos (uno por línea)</label><textarea id="suggestionText" rows="5"></textarea></div><div class="btn-row"><button class="btn" id="acceptSuggestions">Añadir a mi lista</button><button class="btn secondary" id="cancelSuggestions">Ahora no</button></div><p class="fine">No hay una API de IA configurada: las sugerencias son reglas de demostración, no análisis automático.</p></div>
+</div>
+<script>
+const STORE='valeisac_compras_v1';
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();
+const defaultItems=[
+['Proteínas','Pechuga de pollo · 5 lb',14.94,'2.99 / lb'],['Proteínas','Muslos de pollo sin hueso · 3 lb',9.87,'3.29 / lb'],['Proteínas','Carne molida Sirloin 90/10 · 2.25 lb',13.48,'5.99 / lb'],['Proteínas','Huevos · 18 piezas',5.50,''],['Proteínas','Yogur griego · 32 oz',4.97,''],
+['Frutas y verduras','Plátanos',1.50,''],['Frutas y verduras','Manzanas · 3 lb',4.47,''],['Frutas y verduras','Fresas / bayas',3.48,''],['Frutas y verduras','Espinaca',2.98,''],['Frutas y verduras','Brócoli',2.97,''],['Frutas y verduras','Pimientos',3.50,''],['Frutas y verduras','Tomates',2.25,''],['Frutas y verduras','Cebolla',2.12,''],['Frutas y verduras','Aguacates',2.64,''],['Frutas y verduras','Ajo',0.68,''],
+['Despensa y granos','Arroz · 2 lb',2.28,''],['Despensa y granos','Avena · 42 oz',4.12,''],['Despensa y granos','Tortillas',2.98,''],['Despensa y granos','Frijoles negros · 2 latas',1.84,''],['Despensa y granos','Pan integral',3.24,''],['Despensa y granos','Pasta integral',1.48,''],['Despensa y granos','Salsa marinara / Ragú',2.48,''],['Despensa y granos','Aceite, especias y limón',4.63,'']
+].map((x,i)=>({id:`seed-${i}`,category:x[0],name:x[1],estimate:x[2],actual:null,qty:1,unit:x[3],checked:false}));
+const defaultEnvelopes=[{name:'Renta',amount:0,spent:0},{name:'Transporte',amount:0,spent:0},{name:'Ahorro',amount:0,spent:0},{name:'Comida',amount:100,spent:0},{name:'Libres',amount:0,spent:0}];
+const weekStartDate=new Date(today.getFullYear(),today.getMonth(),today.getDate()-((today.getDay()+6)%7));
+const currentWeekKey=`${weekStartDate.getFullYear()}-${String(weekStartDate.getMonth()+1).padStart(2,'0')}-${String(weekStartDate.getDate()).padStart(2,'0')}`;
+let data={income:900,foodBudget:100,items:defaultItems,envelopes:defaultEnvelopes,excluded:['salmón','atún'],recipes:[],actualSpent:0,weekStart:currentWeekKey};
+try{const saved=JSON.parse(localStorage.getItem(STORE));if(saved&&typeof saved==='object')data={...data,...saved,items:Array.isArray(saved.items)?saved.items:defaultItems,envelopes:Array.isArray(saved.envelopes)?saved.envelopes:defaultEnvelopes,recipes:Array.isArray(saved.recipes)?saved.recipes:[]}}catch{}
+if(data.weekStart!==currentWeekKey){data.weekStart=currentWeekKey;data.actualSpent=0;data.items=data.items.map(i=>({...i,checked:false}));data.envelopes=data.envelopes.map(e=>({...e,spent:0}));try{localStorage.setItem(STORE,JSON.stringify(data))}catch{}}
+const $=id=>document.getElementById(id);
+let activeFilter='Todas',draftPhotos=[],selectedPhoto=0,replaceSelected=false,toastTimer;
+function save(){try{localStorage.setItem(STORE,JSON.stringify(data));return true}catch{notify('No hay espacio para guardar. Quita fotos grandes o exporta tus datos.');return false}}
+function notify(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function cartTotal(){return data.items.filter(i=>i.checked&&!itemMatchesExcluded(i)).reduce((s,i)=>s+(Number(i.actual??i.estimate)||0)*(Number(i.qty)||1),0)}
+function estimatedRemaining(){return Math.max(0,Number(data.foodBudget)-cartTotal()-Number(data.actualSpent||0))}
+function meterClass(p){return p>100?'over':p>=80?'warn':''}
+function setMeter(el,value,max){const pct=max>0?Math.max(0,value/max*100):0;el.style.width=`${Math.min(100,pct)}%`;el.className=`fill ${meterClass(pct)}`}
+function renderBudget(){
+  $('weeklyIncome').value=data.income;$('foodBudget').value=data.foodBudget;
+  $('incomeStat').textContent=money(data.income);$('cartStat').textContent=money(cartTotal());
+  const consumed=Number(data.actualSpent||0)+cartTotal(),left=Number(data.foodBudget)-consumed,pct=Number(data.foodBudget)>0?consumed/Number(data.foodBudget)*100:0;
+  $('availableStat').textContent=money(Math.max(0,left));$('foodProgressLabel').textContent=`${money(consumed)} / ${money(data.foodBudget)}`;
+  setMeter($('foodProgress'),consumed,Number(data.foodBudget));$('remainingLabel').textContent=left<0?`${money(-left)} sobre el presupuesto`:`${money(left)} restantes`;$('remainingLabel').className=left<0?'over':'';
+  $('envelopes').innerHTML=data.envelopes.map((e,i)=>{const spent=i===3?Number(e.spent||0)+consumed:Number(e.spent||0),p=e.amount>0?spent/e.amount*100:0;let msg=e.amount<=0?'Asigna un monto para dar seguimiento':p>100?`Pasaste ${money(spent-e.amount)}`:p>=80?`Cerca del límite · ${money(e.amount-spent)} restante`:`${money(Math.max(0,e.amount-spent))} disponible`;return `<div class="envelope"><div class="env-top"><span>${esc(e.name)}</span><span>${money(spent)} <small>/ ${money(e.amount)}</small></span></div><div class="mini-meter"><div class="mini-fill ${meterClass(p)}" style="width:${Math.min(100,p)}%"></div></div><div class="item-meta ${p>=80?'warn':''}">${msg}</div><div class="field-grid"><div class="field"><label>Sobre ($)</label><input type="number" inputmode="decimal" step=".01" min="0" value="${Number(e.amount)||0}" data-envelope-amount="${i}"></div>${i===3?`<div class="field"><label>Ya gastado en comida ($)</label><input type="number" inputmode="decimal" step=".01" min="0" value="${Number(data.actualSpent)||0}" data-actual-spent></div>`:`<div class="field"><label>Gastado ($)</label><input type="number" inputmode="decimal" step=".01" min="0" value="${Number(e.spent)||0}" data-envelope-spent="${i}"></div>`}</div></div>`}).join('');
+}
+function itemMatchesExcluded(i){const text=i.name.toLowerCase();return data.excluded.some(x=>x&&text.includes(x.toLowerCase()))}
+function renderList(){
+  const groups=['Proteínas','Frutas y verduras','Despensa y granos'];
+  const rows=data.items.filter(i=>!itemMatchesExcluded(i));
+  $('shoppingItems').innerHTML=groups.map(g=>{const group=rows.filter(i=>i.category===g);return `<div class="section-row"><h2>${g}</h2><span class="sub">${group.filter(i=>i.checked).length}/${group.length} agarrados</span></div>${group.length?group.map(i=>`<div class="item ${i.checked?'checked':''}"><input class="check" type="checkbox" aria-label="Marcar ${esc(i.name)} como agarrado" data-check-item="${esc(i.id)}" ${i.checked?'checked':''}><div><div class="item-name">${esc(i.name)}</div><div class="item-meta">${i.unit?`${esc(i.unit)} · `:''}Estimado ${money(i.estimate)}${i.actual!==null?` · Real ${money(i.actual)}`:''}</div></div><div class="item-controls"><input class="qty" type="number" inputmode="decimal" min=".01" step=".25" value="${Number(i.qty)||1}" aria-label="Cantidad de ${esc(i.name)}" data-qty-item="${esc(i.id)}"><input class="inline-price" type="number" inputmode="decimal" min="0" step=".01" value="${i.actual===null?'':Number(i.actual)}" placeholder="${money(i.estimate)}" aria-label="Precio real de ${esc(i.name)}" data-price-item="${esc(i.id)}"><button class="remove" type="button" data-remove-item="${esc(i.id)}" aria-label="Quitar ${esc(i.name)}">×</button></div></div>`).join(''):'<div class="empty">No hay artículos en esta categoría.</div>'}`}).join('');
+  const total=cartTotal();$('stickyTotal').textContent=money(total);$('stickyBudget').textContent=money(data.foodBudget);setMeter($('stickyProgress'),total,Number(data.foodBudget));$('listCount').textContent=`· ${data.items.filter(i=>i.checked&&!itemMatchesExcluded(i)).length}`;
+  $('exclusionChips').innerHTML=`<span class="sub" style="align-self:center">Excluir:</span>${['salmón','atún'].map(x=>`<button class="chip ${data.excluded.includes(x)?'active':''}" data-exclude="${x}">${data.excluded.includes(x)?'✓ ':''}${x}</button>`).join('')}`;
+}
+function recipeCost(r){return Number(r.cost||0)/Math.max(1,Number(r.servings)||1)}
+function renderRecipes(){
+  const cats=['Todas','Desayuno','Comida','Cena','Meal prep · turno nocturno'];
+  $('recipeFilters').innerHTML=cats.map(c=>`<button class="chip ${c===activeFilter?'active':''}" data-recipe-filter="${esc(c)}">${esc(c)}</button>`).join('');
+  const recipes=data.recipes.filter(r=>activeFilter==='Todas'||r.category===activeFilter);
+  $('recipeEmpty').classList.toggle('hidden',recipes.length>0);
+  $('recipeList').innerHTML=recipes.map(r=>{const photos=r.photos|| (r.photo?[r.photo]:[]);return `<article class="recipe"><div>${photos.length?`<div class="photo-gallery">${photos.slice(0,3).map(p=>`<img class="photo-thumb" style="width:60px;height:60px" src="${esc(p)}" alt="Foto de ${esc(r.name)}">`).join('')}</div>`:'<div class="photo-thumb photo-empty">🍲</div>'}</div><div><h3>${esc(r.name)}</h3><p><span class="tag">${esc(r.category)}</span></p><p>${Number(r.servings)||1} porciones · ${money(recipeCost(r))}/porción</p><p>${esc((r.ingredients||[]).slice(0,3).join(' · '))}${(r.ingredients||[]).length>3?' · …':''}</p></div><div class="recipe-actions"><button class="btn secondary" data-recipe-edit="${esc(r.id)}">Editar</button><button class="btn ghost" data-recipe-duplicate="${esc(r.id)}">Duplicar</button><button class="btn ghost" data-send-ingredients="${esc(r.id)}">A compras</button><button class="btn danger" data-recipe-delete="${esc(r.id)}">Borrar</button></div></article>`}).join('');
+}
+function render(){renderBudget();renderList();renderRecipes();$('weekLabel').textContent=`Semana del ${new Intl.DateTimeFormat('es',{day:'numeric',month:'short'}).format(weekStartDate)} · actualiza los montos cuando los necesites`}
+function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+function rerenderSave(message){if(save()){render();if(message)notify(message)}}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='weeklyIncome'){data.income=Math.max(0,Number(t.value)||0);rerenderSave()}
+  if(t.id==='foodBudget'){data.foodBudget=Math.max(0,Number(t.value)||0);rerenderSave()}
+  if(t.dataset.qtyItem){const i=data.items.find(x=>x.id===t.dataset.qtyItem);if(i){i.qty=Math.max(.01,Number(t.value)||1);rerenderSave()}}
+  if(t.dataset.priceItem){const i=data.items.find(x=>x.id===t.dataset.priceItem);if(i){i.actual=t.value===''?null:Math.max(0,Number(t.value)||0);rerenderSave()}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.checkItem){const i=data.items.find(x=>x.id===t.dataset.checkItem);if(i){i.checked=t.checked;rerenderSave(t.checked?'Añadido al carrito':'Quitado del carrito')}}
+  if(t.dataset.envelopeAmount!==undefined){data.envelopes[Number(t.dataset.envelopeAmount)].amount=Math.max(0,Number(t.value)||0);rerenderSave('Sobre actualizado')}
+  if(t.dataset.envelopeSpent!==undefined){data.envelopes[Number(t.dataset.envelopeSpent)].spent=Math.max(0,Number(t.value)||0);rerenderSave('Gasto actualizado')}
+  if(t.hasAttribute('data-actual-spent')){data.actualSpent=Math.max(0,Number(t.value)||0);rerenderSave('Gasto de comida actualizado')}
+});
+$('addItem').addEventListener('click',()=>{const name=$('newItemName').value.trim(),price=Number($('newItemPrice').value);if(!name){$('newItemName').focus();return notify('Escribe el nombre del artículo')};if(!Number.isFinite(price)||price<0)return notify('Agrega un precio estimado');data.items.push({id:crypto.randomUUID(),category:$('newItemCategory').value,name,estimate:price,actual:null,qty:1,unit:'',checked:false});$('newItemName').value='';$('newItemPrice').value='';rerenderSave('Artículo añadido')});
+$('newItemName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('newItemPrice').focus()}});
+$('clearChecked').addEventListener('click',()=>{data.items=data.items.filter(i=>!i.checked);rerenderSave('Artículos agarrados quitados')});
+$('resetList').addEventListener('click',()=>{if(!confirm('¿Restaurar la lista ejemplo? Esto reemplaza la lista actual.'))return;data.items=defaultItems.map(i=>({...i}));rerenderSave('Lista ejemplo restaurada')});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.removeItem){data.items=data.items.filter(i=>i.id!==b.dataset.removeItem);rerenderSave('Artículo quitado')}
+  if(b.dataset.exclude){const x=b.dataset.exclude;data.excluded=data.excluded.includes(x)?data.excluded.filter(y=>y!==x):[...data.excluded,x];rerenderSave()}
+  if(b.dataset.recipeFilter){activeFilter=b.dataset.recipeFilter;renderRecipes()}
+  if(b.dataset.recipeEdit){openRecipe(data.recipes.find(r=>r.id===b.dataset.recipeEdit))}
+  if(b.dataset.recipeDuplicate){const r=data.recipes.find(x=>x.id===b.dataset.recipeDuplicate);if(r){data.recipes.push({...r,id:crypto.randomUUID(),name:`${r.name} (copia)`});rerenderSave('Receta duplicada')}}
+  if(b.dataset.recipeDelete){if(confirm('¿Eliminar esta receta?')){data.recipes=data.recipes.filter(r=>r.id!==b.dataset.recipeDelete);rerenderSave('Receta eliminada')}}
+  if(b.dataset.sendIngredients){const r=data.recipes.find(x=>x.id===b.dataset.sendIngredients);if(r){let added=0;for(const name of r.ingredients||[]){if(data.items.some(i=>i.name.toLowerCase().includes(name.toLowerCase())||name.toLowerCase().includes(i.name.split(' · ')[0].toLowerCase())))continue;const match=defaultItems.find(i=>i.name.toLowerCase().includes(name.toLowerCase())||name.toLowerCase().includes(i.name.split(' · ')[0].toLowerCase()));data.items.push({id:crypto.randomUUID(),category:match?.category||'Despensa y granos',name,estimate:match?.estimate||0,actual:null,qty:1,unit:'',checked:false});added++}rerenderSave(added?`${added} ingrediente(s) añadido(s)`:'La lista ya tiene esos ingredientes');switchView('list')}}
+  if(b.dataset.assist)openAssistant(b.dataset.assist);
+});
+function openRecipe(r=null){
+  $('recipeForm').reset();$('recipeId').value=r?.id||'';$('modalTitle').textContent=r?'Editar receta':'Nueva receta';
+  $('recipeName').value=r?.name||'';$('recipeCategory').value=r?.category||'Comida';$('recipeServings').value=r?.servings||2;
+  $('recipeCost').value=r?.cost||0;$('recipeIngredients').value=(r?.ingredients||[]).join('\n');
+  draftPhotos=r?.photos?.slice()||(r?.photo?[r.photo]:[]);selectedPhoto=0;replaceSelected=false;
+  showPhoto();$('recipePhoto').value='';$('recipeModal').classList.add('open');$('recipeName').focus()
+}
+function showPhoto(){
+  const src=draftPhotos[selectedPhoto];const p=$('recipePreview');p.src=src||'';p.classList.toggle('hidden',!src);
+  ['rotatePhoto','cropPhoto','replacePhoto','removePhoto'].forEach(id=>$(id).classList.toggle('hidden',!src));
+  $('photoGallery').innerHTML=draftPhotos.map((photo,index)=>`<div class="photo-tile ${index===selectedPhoto?'selected':''}"><img src="${esc(photo)}" alt="Foto ${index+1}"><button type="button" aria-label="Quitar foto ${index+1}" data-remove-photo="${index}">×</button></div>`).join('');
+  $('photoGallery').querySelectorAll('img').forEach((img,index)=>img.addEventListener('click',()=>{selectedPhoto=index;showPhoto()}))
+}
+async function compressPhoto(file){
+  if(!file.type.startsWith('image/'))throw Error('Elige una imagen');
+  return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,800/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',.68))};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('No se pudo leer la foto'))};img.src=url})
+}
+$('newRecipe').addEventListener('click',()=>openRecipe());$('closeRecipe').addEventListener('click',()=>$('recipeModal').classList.remove('open'));$('cancelRecipe').addEventListener('click',()=>$('recipeModal').classList.remove('open'));
+$('recipePhoto').addEventListener('change',async e=>{const files=[...e.target.files||[]];if(!files.length)return;try{const photos=await Promise.all(files.map(compressPhoto));if(replaceSelected&&draftPhotos.length){draftPhotos[selectedPhoto]=photos[0];draftPhotos.push(...photos.slice(1));replaceSelected=false}else draftPhotos.push(...photos);selectedPhoto=Math.max(0,draftPhotos.length-1);showPhoto();notify(`${photos.length} foto(s) lista(s) para guardar`)}catch(error){notify(error.message||'No se pudo abrir la imagen')}finally{e.target.value=''}});
+$('replacePhoto').addEventListener('click',()=>{replaceSelected=true;$('recipePhoto').click()});
+$('photoDrop').addEventListener('dragover',e=>{e.preventDefault();$('photoDrop').classList.add('drag')});
+$('photoDrop').addEventListener('dragleave',()=> $('photoDrop').classList.remove('drag'));
+$('photoDrop').addEventListener('drop',async e=>{e.preventDefault();$('photoDrop').classList.remove('drag');const files=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));try{draftPhotos.push(...await Promise.all(files.map(compressPhoto)));if(files.length){selectedPhoto=draftPhotos.length-1;showPhoto();notify(`${files.length} foto(s) añadida(s)`)}}catch(error){notify(error.message||'No se pudo abrir la imagen')}});
+$('rotatePhoto').addEventListener('click',()=>{const src=draftPhotos[selectedPhoto];if(!src)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.height;c.height=img.width;const ctx=c.getContext('2d');ctx.translate(c.width/2,c.height/2);ctx.rotate(Math.PI/2);ctx.drawImage(img,-img.width/2,-img.height/2);draftPhotos[selectedPhoto]=c.toDataURL('image/jpeg',.68);showPhoto()};img.src=src});
+$('cropPhoto').addEventListener('click',()=>{const src=draftPhotos[selectedPhoto];if(!src)return;const img=new Image();img.onload=()=>{const side=Math.min(img.width,img.height),x=(img.width-side)/2,y=(img.height-side)/2,c=document.createElement('canvas');c.width=Math.min(800,side);c.height=c.width;c.getContext('2d').drawImage(img,x,y,side,side,0,0,c.width,c.height);draftPhotos[selectedPhoto]=c.toDataURL('image/jpeg',.68);showPhoto()};img.src=src});
+$('removePhoto').addEventListener('click',()=>{draftPhotos.splice(selectedPhoto,1);selectedPhoto=Math.max(0,Math.min(selectedPhoto,draftPhotos.length-1));showPhoto()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-remove-photo]');if(!b)return;draftPhotos.splice(Number(b.dataset.removePhoto),1);selectedPhoto=Math.max(0,Math.min(selectedPhoto,draftPhotos.length-1));showPhoto()});
+$('recipeForm').addEventListener('submit',e=>{e.preventDefault();const id=$('recipeId').value,r={id:id||crypto.randomUUID(),name:$('recipeName').value.trim(),category:$('recipeCategory').value,servings:Math.max(1,Number($('recipeServings').value)||1),cost:Math.max(0,Number($('recipeCost').value)||0),ingredients:$('recipeIngredients').value.split('\n').map(x=>x.trim()).filter(Boolean),photos:draftPhotos.slice(),photo:draftPhotos[0]||''};if(!r.name)return notify('Escribe el nombre de la receta');if(id){const index=data.recipes.findIndex(x=>x.id===id);if(index>=0)data.recipes[index]=r}else data.recipes.unshift(r);$('recipeModal').classList.remove('open');rerenderSave('Receta guardada')});
+function openAssistant(type){let title='Sugerencias de ejemplo',text='';if(type==='photo'){title='Ideas para completar tu platillo';text='Pollo\nArroz\nBrócoli\nAguacate';}if(type==='pantry'){title='Completar despensa para receta';text='Salsa marinara / Ragú\nPasta integral\nAjo';}if(type==='budget'){title='Menú dentro del presupuesto';const checked=data.items.filter(i=>i.checked).reduce((s,i)=>s+(Number(i.actual??i.estimate)||0)*(Number(i.qty)||1),0);text=checked>Number(data.foodBudget)?'Quitar un artículo opcional\nCambiar proteína por una opción más económica\nCapturar precio real en tienda':'Mantener la lista actual\nRevisar el total al agregar cada artículo\nGuardar un margen para impuestos';}$('assistantTitle').textContent=title;$('suggestionText').value=text;$('assistantModal').classList.add('open')}
+$('closeAssistant').addEventListener('click',()=>$('assistantModal').classList.remove('open'));$('cancelSuggestions').addEventListener('click',()=>$('assistantModal').classList.remove('open'));
+$('acceptSuggestions').addEventListener('click',()=>{const names=$('suggestionText').value.split('\n').map(x=>x.trim()).filter(Boolean);let count=0;for(const name of names){if(data.items.some(i=>i.name.toLowerCase().includes(name.toLowerCase())))continue;const match=defaultItems.find(i=>i.name.toLowerCase().includes(name.toLowerCase()));data.items.push({id:crypto.randomUUID(),category:match?.category||'Despensa y granos',name,estimate:match?.estimate||0,actual:null,qty:1,unit:'',checked:false});count++}$('assistantModal').classList.remove('open');rerenderSave(count?`${count} sugerencia(s) añadida(s)`:'No se añadieron duplicados');switchView('list')});
+$('receiptImage').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;const p=$('receiptPreview');p.src=URL.createObjectURL(file);p.classList.remove('hidden')});
+$('reconcileBtn').addEventListener('click',()=>{const total=Number($('receiptTotal').value);if(!Number.isFinite(total)||total<0)return notify('Escribe el total que aparece en el ticket');const estimated=cartTotal(),difference=total-estimated;$('receiptResult').textContent=`Ticket: ${money(total)} · Carrito estimado: ${money(estimated)} · ${difference>0?`sobreprecio de ${money(difference)}`:difference<0?`ahorro de ${money(-difference)}`:'coincide con lo estimado'}. El total real reemplaza el estimado del carrito en el gasto de comida.`;$('receiptResult').classList.add('offline');data.actualSpent=Number(data.actualSpent||0)+total;data.items=data.items.map(i=>({...i,checked:false}));rerenderSave('Ticket conciliado')});
+function online(){const on=navigator.onLine;$('networkStatus').innerHTML=`<i class="dot ${on?'':'warn'}"></i><span class="${on?'':'offline'}">${on?'En línea':'Sin señal · guardado en el dispositivo'}</span>`}
+window.addEventListener('online',online);window.addEventListener('offline',online);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))});
+render();online();
+</script>
+</body>
+</html>
