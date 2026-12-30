@@ -4,6 +4,28 @@
 .week-picker { max-width: 220px; margin-bottom: 10px; }
 .income-details { margin-top: 12px; }
 .income-estimate { grid-column: 1 / -1; margin: 0; }
+.safe-to-spend { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.safe-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.safe-head .section-title { margin-top: 4px; }
+.safe-pill, .schedule-tag { flex: 0 0 auto; border-radius: 999px; padding: 6px 10px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; }
+.safe-pill.alert { background: color-mix(in srgb, var(--bad) 14%, var(--card)); color: var(--bad); }
+.safe-amount { margin-top: 10px; color: var(--accent); font-size: clamp(32px, 8vw, 46px); font-weight: 800; letter-spacing: -.05em; }
+.safe-caption { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+.safe-breakdown { display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid var(--line); }
+.safe-breakdown div { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
+.safe-breakdown strong { color: var(--text); white-space: nowrap; }
+.safe-projection { margin-top: 12px; border-radius: 12px; background: var(--accent-soft); color: var(--text); padding: 11px; font-size: 12px; line-height: 1.5; }
+.scheduled-form { margin: 12px 0; }
+.scheduled-submit { display: flex; align-items: end; }
+.scheduled-submit .btn { width: 100%; min-height: 44px; }
+.scheduled-list { margin-top: 12px; }
+.scheduled-row { min-height: 58px; }
+.scheduled-row.is-paid .item-title { text-decoration: line-through; color: var(--muted); }
+.payday-event { border-color: color-mix(in srgb, var(--ok) 30%, var(--line)); }
+.schedule-actions { display: flex; gap: 5px; align-items: center; }
+.insights-list { display: grid; gap: 8px; }
+.insight-message { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-size: 13px; line-height: 1.5; }
+.schedule-actions .icon-btn { min-height: 40px; }
 .chart-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 24px; }
 .chart-heading h3 { font-size: 15px; margin: 0; }
 .flow-chart { display: flex; gap: 6px; height: 150px; margin-top: 12px; }
@@ -30,10 +52,15 @@ html[data-theme="dark"] .btn:not(.secondary):not(.danger), html[data-theme="dark
 html[data-theme="dark"] .btn.danger { background: #4a2d2b; }
 html[data-theme="dark"] .icon-btn { background: #31483a; color: var(--text); }
 html[data-theme="dark"] .icon-btn.delete { background: #4a2d2b; color: var(--bad); }
+html[data-theme="dark"] .safe-pill { background: #293d30; color: #b6e4c2; }
+html[data-theme="dark"] .safe-pill.alert { background: #4a2d2b; color: var(--bad); }
+html[data-theme="dark"] .safe-projection { background: #293d30; }
 @media (max-width: 700px) {
   .wrap { padding-bottom: calc(env(safe-area-inset-bottom) + 105px); }
   .mobile-nav { display: flex; align-items: center; justify-content: space-around; position: fixed; z-index: 20; bottom: 0; left: 0; right: 0; padding: 7px 3px calc(env(safe-area-inset-bottom) + 7px); background: var(--card); border-top: 1px solid var(--line); }
   .mobile-nav button { flex: 1; min-height: 44px; border: 0; background: transparent; color: var(--text); padding: 4px 1px; font-size: 10px; font-weight: 650; cursor: pointer; }
   .mobile-nav .quick-add { flex: 0 0 42px; min-height: 42px; border-radius: 50%; font-size: 26px; background: var(--accent); color: var(--card); }
   .toast { bottom: calc(env(safe-area-inset-bottom) + 80px); max-width: 95vw; white-space: normal; }
+  .scheduled-form { grid-template-columns: 1fr 1fr; }
+  .scheduled-form > div:first-child { grid-column: 1 / -1; }
 }

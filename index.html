@@ -307,6 +307,27 @@
       <p class="muted-note" id="chartDetail" aria-live="polite">Selecciona un mes para ver sus cifras.</p>
     </div>
 
+    <div class="card safe-to-spend" id="safeSpendCard">
+      <div class="safe-head"><div><div class="eyebrow">Plan de efectivo</div><h2 class="section-title">¿Cuánto puedes gastar con seguridad?</h2></div><span class="safe-pill" id="safeStatus">Configura tu plan</span></div>
+      <p class="section-caption">Calculado solo con tu saldo ingresado, pagos pendientes y reserva. El próximo ingreso no se cuenta como dinero disponible antes de recibirlo.</p>
+      <div class="safe-amount" id="safeSpendAmount">—</div>
+      <p class="safe-caption" id="safeSpendCaption">Añade tu saldo actual y próxima fecha de pago en Ajustes.</p>
+      <div class="safe-breakdown" id="safeBreakdown"></div>
+      <div class="safe-projection hidden" id="paydayProjection"></div>
+    </div>
+
+    <div class="card" id="calendarCard">
+      <div class="row-top"><div><h2 class="section-title">Calendario financiero</h2><p class="section-caption">Pagos que agregaste para el mes seleccionado.</p></div></div>
+      <p class="muted-note">Los pagos programados son recordatorios, no movimientos contables. Marcarlos como pagados no registra un gasto; registra el movimiento una sola vez cuando corresponda.</p>
+      <form id="scheduledPaymentForm" class="form-grid scheduled-form">
+        <div><label for="scheduledName">Pago o cuenta</label><input id="scheduledName" maxlength="80" placeholder="Ej. Renta" required></div>
+        <div><label for="scheduledAmount">Monto ($)</label><input id="scheduledAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div>
+        <div><label for="scheduledDate">Fecha de vencimiento</label><input id="scheduledDate" type="date" required></div>
+        <div class="scheduled-submit"><button class="btn" type="submit">Añadir pago</button></div>
+      </form>
+      <div class="list scheduled-list" id="scheduledPaymentsList"></div>
+    </div>
+
     <div class="card">
       <h2 id="txFormTitle">Añadir movimiento</h2>
       <p class="section-caption">Registra ingresos y gastos para mantener el mes al día.</p>
@@ -341,6 +362,11 @@
   </section>
 
   <section id="tab-analisis" class="hidden">
+    <div class="card">
+      <h2 class="section-title">Señales basadas en tus registros</h2>
+      <p class="section-caption">Compara el mismo periodo con el mes anterior y proyecta solo gastos registrados.</p>
+      <div id="financialInsights" class="insights-list"></div>
+    </div>
     <div class="card">
       <h2 class="section-title">A dónde va tu dinero</h2>
       <p class="section-caption">Distribución de gastos del mes seleccionado</p>
@@ -384,8 +410,21 @@
 
   <section id="tab-ajustes" class="hidden">
     <div class="card">
+      <h2 class="section-title">Plan hasta tu próximo pago</h2>
+      <p class="section-caption">Ingresa el saldo que tienes disponible hoy, tu próximo día de pago y una reserva que prefieres no gastar. No se conecta a tu banco.</p>
+      <div class="form-grid">
+        <div><label for="planBalance">Saldo disponible hoy ($)</label><input id="planBalance" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+        <div><label for="planPayday">Próxima fecha de pago</label><input id="planPayday" type="date"></div>
+        <div><label for="planIncome">Ingreso neto esperado ($) · opcional</label><input id="planIncome" type="number" inputmode="decimal" min="0" step="0.01" placeholder="No confirmado"></div>
+        <div><label for="planReserve">Reserva que no quieres gastar ($)</label><input id="planReserve" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      </div>
+      <p class="muted-note">El ingreso esperado solo aparece como proyección después del pago; nunca aumenta el gasto seguro antes de recibirlo.</p>
+      <div class="btn-row"><button class="btn" id="savePlanBtn" type="button">Guardar plan</button></div>
+    </div>
+
+    <div class="card">
       <h2 class="section-title">Tus datos, siempre tuyos</h2>
-      <p class="muted-note" style="margin:8px 0 12px;">La información se guarda en este dispositivo. El JSON respalda movimientos, categorías, metas y pagos recurrentes; no incluye Compras ni recetas. El CSV sirve para abrir movimientos en una hoja de cálculo.</p>
+      <p class="muted-note" style="margin:8px 0 12px;">La información se guarda en este dispositivo. El JSON respalda movimientos, categorías, metas, pagos recurrentes, calendario y plan de efectivo; no incluye Compras ni recetas. El CSV sirve para abrir movimientos en una hoja de cálculo.</p>
       <div class="btn-row"><button class="btn secondary" id="themeToggle" type="button" aria-pressed="false">Activar modo oscuro</button></div>
       <div class="btn-row">
         <button class="btn ok" id="backupBtn" type="button">Descargar respaldo y CSV</button>
@@ -449,7 +488,9 @@ let state = {
   categorias: DEFAULT_CATS,
   movimientos: [],
   metas: [],
-  fijos: []
+  fijos: [],
+  paymentPlan: { balance: null, payday: '', income: null, reserve: 0 },
+  calendarPayments: []
 };
 
 const $ = (id) => document.getElementById(id);
@@ -703,6 +744,37 @@ $('buscarTx').addEventListener('input', render);
 $('txFilter').addEventListener('change', render);
 $('cancelEditBtn').addEventListener('click', resetTxForm);
 
+$('savePlanBtn').addEventListener('click', async () => {
+  const balance = Number($('planBalance').value);
+  const payday = $('planPayday').value;
+  const incomeInput = $('planIncome').value;
+  const income = incomeInput === '' ? null : Number(incomeInput);
+  const reserve = $('planReserve').value === '' ? 0 : Number($('planReserve').value);
+  if (!Number.isFinite(balance) || balance < 0 || !validDateKey(payday) || payday <= fechaHoy ||
+      (income !== null && (!Number.isFinite(income) || income < 0)) ||
+      !Number.isFinite(reserve) || reserve < 0) {
+    toast('Revisa el saldo, la próxima fecha (debe ser futura), el ingreso y la reserva');
+    return;
+  }
+  state.paymentPlan = { balance, payday, income, reserve };
+  await saveAll(); render(); toast('Plan de efectivo actualizado');
+});
+
+$('scheduledPaymentForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const name = $('scheduledName').value.trim();
+  const amount = Number($('scheduledAmount').value);
+  const date = $('scheduledDate').value;
+  if (!name || !Number.isFinite(amount) || amount <= 0 || !validDateKey(date)) {
+    toast('Indica el nombre, un monto válido y la fecha de vencimiento');
+    return;
+  }
+  state.calendarPayments.push({ id: crypto.randomUUID(), name, amount, date, paid: false });
+  state.mes = date.slice(0, 7);
+  $('scheduledPaymentForm').reset();
+  await saveAll(); render(); toast('Pago añadido al calendario');
+});
+
 $('txForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const monto = parseFloat($('txMonto').value);
@@ -775,7 +847,16 @@ $('addCatBtn').addEventListener('click', async () => {
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('button');
   if (!button) return;
-  if (button.dataset.editTx) {
+  if (button.dataset.togglePayment) {
+    const payment = state.calendarPayments.find(item => item.id === button.dataset.togglePayment);
+    if (!payment) return;
+    payment.paid = !payment.paid;
+    await saveAll(); render(); toast(payment.paid ? 'Pago marcado como pagado; no se creó un movimiento' : 'Pago marcado como pendiente');
+  } else if (button.dataset.deletePayment) {
+    if (!confirm('¿Eliminar este pago programado? No se eliminará ningún movimiento registrado.')) return;
+    state.calendarPayments = state.calendarPayments.filter(item => item.id !== button.dataset.deletePayment);
+    await saveAll(); render(); toast('Pago eliminado del calendario');
+  } else if (button.dataset.editTx) {
     const movement = state.movimientos.find(m => m.id === button.dataset.editTx);
     if (!movement) return;
     $('txEditId').value = movement.id;
@@ -869,6 +950,14 @@ $('restoreInput').addEventListener('change', async (e) => {
       Number.isFinite(Number(m.actual ?? 0)) && Number(m.actual ?? 0) >= 0;
     const validFixed = f => f && typeof f.id === 'string' && typeof f.nombre === 'string' &&
       Number.isFinite(Number(f.monto)) && Number(f.monto) > 0 && optionalString(f.catId) && optionalString(f.frecuencia);
+    const validPaymentPlan = plan => plan && typeof plan === 'object' &&
+      (plan.balance === null || (Number.isFinite(Number(plan.balance)) && Number(plan.balance) >= 0)) &&
+      (plan.payday === '' || validDateKey(plan.payday)) &&
+      (plan.income === null || plan.income === '' || (Number.isFinite(Number(plan.income)) && Number(plan.income) >= 0)) &&
+      Number.isFinite(Number(plan.reserve)) && Number(plan.reserve) >= 0;
+    const validCalendarPayment = payment => payment && typeof payment.id === 'string' &&
+      typeof payment.name === 'string' && Number.isFinite(Number(payment.amount)) &&
+      Number(payment.amount) > 0 && validDateKey(payment.date) && typeof payment.paid === 'boolean';
     const valid = parsed && Array.isArray(parsed.categorias) && Array.isArray(parsed.movimientos) &&
       (parsed.mes === undefined || (typeof parsed.mes === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(parsed.mes))) &&
       parsed.categorias.every(c => c && typeof c.id === 'string' && typeof c.nombre === 'string' && ['gasto', 'ingreso'].includes(c.tipo)) &&
@@ -876,7 +965,9 @@ $('restoreInput').addEventListener('change', async (e) => {
         Number.isFinite(Number(m.monto)) && Number(m.monto) > 0 && typeof m.fecha === 'string' &&
         /^\d{4}-\d{2}-\d{2}$/.test(m.fecha) && optionalString(m.nota) && optionalString(m.catId) && optionalString(m.fuente)) &&
       (parsed.metas === undefined || (Array.isArray(parsed.metas) && parsed.metas.every(validGoal))) &&
-      (parsed.fijos === undefined || (Array.isArray(parsed.fijos) && parsed.fijos.every(validFixed)));
+      (parsed.fijos === undefined || (Array.isArray(parsed.fijos) && parsed.fijos.every(validFixed))) &&
+      (parsed.paymentPlan === undefined || validPaymentPlan(parsed.paymentPlan)) &&
+      (parsed.calendarPayments === undefined || (Array.isArray(parsed.calendarPayments) && parsed.calendarPayments.every(validCalendarPayment)));
     if (valid) {
       if (!confirm('Restaurar reemplazará los datos financieros actuales. ¿Ya guardaste un respaldo y deseas continuar?')) return;
       const currentRevision = Number.isSafeInteger(state.revision) ? state.revision : 0;
@@ -886,7 +977,9 @@ $('restoreInput').addEventListener('change', async (e) => {
         categorias: parsed.categorias,
         movimientos: parsed.movimientos.map(m => ({ ...m, monto: Number(m.monto) })),
         metas: Array.isArray(parsed.metas) ? parsed.metas : state.metas,
-        fijos: Array.isArray(parsed.fijos) ? parsed.fijos : state.fijos
+        fijos: Array.isArray(parsed.fijos) ? parsed.fijos : state.fijos,
+        paymentPlan: parsed.paymentPlan || state.paymentPlan,
+        calendarPayments: Array.isArray(parsed.calendarPayments) ? parsed.calendarPayments : state.calendarPayments
       };
       state.revision = Math.max(currentRevision, Number.isSafeInteger(parsed.revision) ? parsed.revision : 0);
       await saveAll(); render(); toast('Respaldo restaurado');
