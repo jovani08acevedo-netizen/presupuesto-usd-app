@@ -30,7 +30,7 @@ function renderDashboard() {
   $('kpiIngresos').textContent = fmtUSD(income);
   $('kpiGastos').textContent = fmtUSD(expenses);
   $('kpiBalance').textContent = fmtUSD(income - expenses);
-  $('kpiBalance').style.color = income - expenses < 0 ? 'var(--bad)' : 'var(--text)';
+  $('kpiBalance').style.color = income - expenses < 0 ? 'var(--bad)' : '';
   $('savingsTotal').textContent = fmtUSD(state.metas.reduce((sum, goal) => sum + (Number(goal.actual) || 0), 0));
   $('movementCount').textContent = String(movements.length);
   const lastDay = endKey < fechaHoy ? endKey : fechaHoy;
@@ -189,10 +189,16 @@ function renderScheduledPayments() {
   const nextPayday = state.paymentPlan?.payday?.startsWith(monthPrefix)
     ? `<div class="item scheduled-row payday-event"><div><div class="item-title">Próximo ingreso${state.paymentPlan.income !== null && state.paymentPlan.income !== '' ? ` · ${fmtUSD(state.paymentPlan.income)}` : ''}</div><div class="item-sub">${friendlyDate(state.paymentPlan.payday)} · Fecha indicada por ti</div></div><span class="schedule-tag">Ingreso</span></div>`
     : '';
-  const paymentRows = payments.map(payment => `<div class="item scheduled-row ${payment.paid ? 'is-paid' : ''}">
+  const soonThrough = new Date();
+  soonThrough.setDate(soonThrough.getDate() + 7);
+  const soonThroughKey = localDateKey(soonThrough);
+  const paymentRows = payments.map(payment => {
+    const urgency = payment.paid ? 'is-paid' : payment.date < fechaHoy ? 'is-overdue' : payment.date <= soonThroughKey ? 'is-due-soon' : '';
+    return `<div class="item scheduled-row ${urgency}">
     <div><div class="item-title">${escapeHTML(payment.name)}</div><div class="item-sub">${friendlyDate(payment.date)} · ${fmtUSD(payment.amount)} · ${payment.paid ? 'Marcado pagado' : payment.date < fechaHoy ? 'Vencido' : 'Pendiente'}</div></div>
     <div class="schedule-actions"><button type="button" class="icon-btn" data-toggle-payment="${escapeHTML(payment.id)}">${payment.paid ? 'Pendiente' : 'Pagado'}</button><button type="button" class="icon-btn delete" data-delete-payment="${escapeHTML(payment.id)}" aria-label="Eliminar ${escapeHTML(payment.name)}">×</button></div>
-  </div>`).join('');
+  </div>`;
+  }).join('');
   $('scheduledPaymentsList').innerHTML = `${nextPayday}${paymentRows}` || '<div class="empty-state">No hay pagos programados para este mes. Agrégalos para considerarlos en el cálculo.</div>';
 }
 

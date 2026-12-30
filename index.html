@@ -19,6 +19,11 @@
     --line: #e8e9e3;
     --accent: #356b52;
     --accent-soft: #e8f0e9;
+    --mint-soft: #e9f6ef;
+    --blue-soft: #edf4ff;
+    --violet-soft: #f2efff;
+    --peach-soft: #fff1e9;
+    --rose-soft: #fff0ef;
     --ok: #43845f;
     --warn: #cb8c37;
     --bad: #c65e53;
@@ -292,14 +297,14 @@
       <div id="weekPicker" class="hidden week-picker"><label for="weekDate">Fecha de la semana</label><input id="weekDate" type="date"></div>
       <p class="muted-note" id="periodLabel"></p>
       <div class="grid-3">
-        <div class="kpi"><div><div class="kpi-label">Ingresos</div><div class="kpi-foot">Dinero recibido</div></div><div class="kpi-val" id="kpiIngresos">$0.00</div></div>
-        <div class="kpi"><div><div class="kpi-label">Gastos</div><div class="kpi-foot">Dinero utilizado</div></div><div class="kpi-val" id="kpiGastos">$0.00</div></div>
-        <div class="kpi"><div><div class="kpi-label">Balance</div><div class="kpi-foot">Ingresos menos gastos</div></div><div class="kpi-val" id="kpiBalance">$0.00</div></div>
+        <div class="kpi kpi-income"><div><div class="kpi-label">Ingresos</div><div class="kpi-foot">Dinero recibido</div></div><div class="kpi-val" id="kpiIngresos">$0.00</div></div>
+        <div class="kpi kpi-expenses"><div><div class="kpi-label">Gastos</div><div class="kpi-foot">Dinero utilizado</div></div><div class="kpi-val" id="kpiGastos">$0.00</div></div>
+        <div class="kpi kpi-balance"><div><div class="kpi-label">Balance</div><div class="kpi-foot">Ingresos menos gastos</div></div><div class="kpi-val" id="kpiBalance">$0.00</div></div>
       </div>
       <div class="insight-grid">
-        <div class="insight"><div class="insight-label">Ahorros en metas · total</div><div class="insight-value" id="savingsTotal">$0.00</div></div>
-        <div class="insight"><div class="insight-label">Promedio gastado por día</div><div class="insight-value" id="dailyAverage">$0.00</div></div>
-        <div class="insight"><div class="insight-label">Movimientos registrados</div><div class="insight-value" id="movementCount">0</div></div>
+        <div class="insight insight-savings"><div class="insight-label">Ahorros en metas · total</div><div class="insight-value" id="savingsTotal">$0.00</div></div>
+        <div class="insight insight-average"><div class="insight-label">Promedio gastado por día</div><div class="insight-value" id="dailyAverage">$0.00</div></div>
+        <div class="insight insight-count"><div class="insight-label">Movimientos registrados</div><div class="insight-value" id="movementCount">0</div></div>
       </div>
       <p class="muted-note">El balance muestra ingresos menos gastos del periodo. Las metas son importes registrados aparte y no se descuentan automáticamente.</p>
       <div class="chart-heading"><h3>Evolución financiera</h3><span class="item-sub">Seis meses hasta el mes seleccionado</span></div>
@@ -658,30 +663,30 @@ function render() {
     const gastado = movMes.filter(m => m.tipo === 'gasto' && m.catId === c.id).reduce((a,b) => a + b.monto, 0);
     const usedPct = (gastado / c.limite) * 100;
     const pct = Math.min(100, usedPct);
-    const color = usedPct >= 100 ? 'var(--bad)' : usedPct >= 70 ? 'var(--warn)' : 'var(--ok)';
     const status = usedPct >= 100 ? 'Límite alcanzado' : usedPct >= 90 ? 'Aviso: 90 % alcanzado' : usedPct >= 70 ? 'Aviso: 70 % alcanzado' : 'En seguimiento';
-    return `<div class="item" style="display:block;">
+    return `<div class="item budget-item" style="display:block;--budget-color:${escapeHTML(c.color)};">
       <div style="display:flex;justify-content:space-between;font-size:13px;">
         <span>${escapeHTML(c.emoji)} ${escapeHTML(c.nombre)}</span>
         <strong>${fmtUSD(gastado)} / ${fmtUSD(c.limite)}</strong>
       </div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${usedPct >= 100 ? 'var(--bad)' : usedPct >= 70 ? 'var(--warn)' : escapeHTML(c.color)};"></div></div>
       <div class="item-sub" style="margin-top:7px;">${Math.round(usedPct)} % utilizado · ${status} · ${gastado > c.limite ? `Excedido ${fmtUSD(gastado - c.limite)}` : `Disponible ${fmtUSD(c.limite - gastado)}`}</div>
     </div>`;
   }).join('') || '<div class="item-sub">Define límites en Ajustes.</div>';
 
-  $('metasList').innerHTML = state.metas.map(m => {
+  const goalIcons = ['🛟', '✈️', '🚗', '🏠', '🎯'];
+  $('metasList').innerHTML = state.metas.map((m, index) => {
     const pct = Math.min(100, ((m.actual || 0) / (m.objetivo || 1)) * 100);
-    return `<div class="item" style="display:block;">
+    return `<div class="item goal-card goal-tone-${index % 5}" style="display:block;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div><div class="item-title">${escapeHTML(m.nombre)}</div><div class="item-sub">${fmtUSD(m.actual || 0)} de ${fmtUSD(m.objetivo)} · ${Math.round(pct)}%</div></div>
+        <div class="goal-summary"><span class="goal-icon" aria-hidden="true">${goalIcons[index % goalIcons.length]}</span><div><div class="item-title">${escapeHTML(m.nombre)}</div><div class="item-sub">${fmtUSD(m.actual || 0)} de ${fmtUSD(m.objetivo)} · ${Math.round(pct)}%</div></div></div>
         <div class="goal-actions">
           <input class="goal-input" type="number" inputmode="decimal" enterkeyhint="done" min="0.01" step="0.01" placeholder="Aporte $" aria-label="Aporte a ${escapeHTML(m.nombre)}">
           <button class="icon-btn" type="button" data-add-goal="${escapeHTML(m.id)}">Aportar</button>
           <button class="icon-btn delete" type="button" data-delete-goal="${escapeHTML(m.id)}" aria-label="Eliminar meta">✕</button>
         </div>
       </div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:var(--accent);"></div></div>
+      <div class="bar-bg goal-progress"><div class="bar-fill" style="width:${pct}%;"></div></div>
     </div>`;
   }).join('') || '<div class="empty-state">Aún no tienes metas. Crea una para darle rumbo a tu ahorro.</div>';
 

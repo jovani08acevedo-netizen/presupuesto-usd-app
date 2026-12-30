@@ -4,6 +4,34 @@
 .week-picker { max-width: 220px; margin-bottom: 10px; }
 .income-details { margin-top: 12px; }
 .income-estimate { grid-column: 1 / -1; margin: 0; }
+.kpi, .insight { border: 1px solid transparent; transition: transform .18s ease, box-shadow .18s ease; }
+.kpi:hover, .goal-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(31, 48, 37, .08); }
+.kpi-income { background: var(--mint-soft); border-color: #d7eddf; }
+.kpi-income .kpi-val, .insight-savings .insight-value { color: #28714b; }
+.kpi-expenses { background: var(--peach-soft); border-color: #f5dfd1; }
+.kpi-expenses .kpi-val { color: #bd6443; }
+.kpi-balance { background: var(--blue-soft); border-color: #dce8fa; }
+.kpi-balance .kpi-val { color: #426eb3; }
+.insight-savings { background: var(--mint-soft); }
+.insight-average { background: var(--violet-soft); }
+.insight-average .insight-value { color: #7154bd; }
+.insight-count { background: var(--peach-soft); }
+.insight-count .insight-value { color: #b66a31; }
+.goal-card { border-color: transparent; transition: transform .18s ease, box-shadow .18s ease; }
+.goal-tone-0 { background: linear-gradient(115deg, #f1e8ff, #fff 72%); }
+.goal-tone-1 { background: linear-gradient(115deg, #e6f4ff, #fff 72%); }
+.goal-tone-2 { background: linear-gradient(115deg, #fff0e4, #fff 72%); }
+.goal-tone-3 { background: linear-gradient(115deg, #e8f6ec, #fff 72%); }
+.goal-tone-4 { background: linear-gradient(115deg, #fff0f2, #fff 72%); }
+.goal-summary { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.goal-icon { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 13px; background: rgba(255,255,255,.82); font-size: 19px; box-shadow: 0 2px 8px rgba(31,48,37,.06); }
+.goal-progress .bar-fill { background: #8a67d8; }
+.goal-tone-1 .goal-progress .bar-fill { background: #4a8cc7; }
+.goal-tone-2 .goal-progress .bar-fill { background: #d48345; }
+.goal-tone-3 .goal-progress .bar-fill { background: #43845f; }
+.goal-tone-4 .goal-progress .bar-fill { background: #cb6678; }
+.budget-item { border-color: color-mix(in srgb, var(--budget-color) 20%, var(--line)); }
+.budget-item .bar-fill { transition: width .3s ease; }
 .safe-to-spend { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
 .safe-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .safe-head .section-title { margin-top: 4px; }
@@ -21,6 +49,8 @@
 .scheduled-list { margin-top: 12px; }
 .scheduled-row { min-height: 58px; }
 .scheduled-row.is-paid .item-title { text-decoration: line-through; color: var(--muted); }
+.scheduled-row.is-overdue { border-color: #f0cbc6; background: var(--rose-soft); }
+.scheduled-row.is-due-soon { border-color: #f1dfb9; background: #fff8e9; }
 .payday-event { border-color: color-mix(in srgb, var(--ok) 30%, var(--line)); }
 .schedule-actions { display: flex; gap: 5px; align-items: center; }
 .insights-list { display: grid; gap: 8px; }
@@ -41,6 +71,8 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #111b16; --card: #1c2a22; --text: #f1f7f2; --muted: #becfc2;
   --line: #405447; --accent: #9bd5ac; --accent-soft: #293d30;
+  --mint-soft: #203b2e; --blue-soft: #233447; --violet-soft: #342d45;
+  --peach-soft: #45342a; --rose-soft: #482d2b;
   --ok: #9bd5ac; --warn: #efbd70; --bad: #ffaaa0; --shadow: none;
 }
 html[data-theme="dark"] .tabs { background: #283a2f; }
@@ -55,6 +87,16 @@ html[data-theme="dark"] .icon-btn.delete { background: #4a2d2b; color: var(--bad
 html[data-theme="dark"] .safe-pill { background: #293d30; color: #b6e4c2; }
 html[data-theme="dark"] .safe-pill.alert { background: #4a2d2b; color: var(--bad); }
 html[data-theme="dark"] .safe-projection { background: #293d30; }
+html[data-theme="dark"] .kpi, html[data-theme="dark"] .insight { border-color: var(--line); }
+html[data-theme="dark"] .kpi-income .kpi-val, html[data-theme="dark"] .insight-savings .insight-value { color: #9bd5ac; }
+html[data-theme="dark"] .kpi-expenses .kpi-val { color: #f0ad84; }
+html[data-theme="dark"] .kpi-balance .kpi-val { color: #a8c9f5; }
+html[data-theme="dark"] .insight-average .insight-value { color: #c3adff; }
+html[data-theme="dark"] .insight-count .insight-value { color: #f0ad84; }
+html[data-theme="dark"] .goal-card { background: var(--card); }
+html[data-theme="dark"] .goal-icon { background: #31483a; }
+html[data-theme="dark"] .scheduled-row.is-overdue { border-color: #68403c; background: #352522; }
+html[data-theme="dark"] .scheduled-row.is-due-soon { border-color: #665337; background: #332c20; }
 @media (max-width: 700px) {
   .wrap { padding-bottom: calc(env(safe-area-inset-bottom) + 105px); }
   .mobile-nav { display: flex; align-items: center; justify-content: space-around; position: fixed; z-index: 20; bottom: 0; left: 0; right: 0; padding: 7px 3px calc(env(safe-area-inset-bottom) + 7px); background: var(--card); border-top: 1px solid var(--line); }
