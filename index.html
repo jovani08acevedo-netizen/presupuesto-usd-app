@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
+<title>Presupuesto USD</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #111114;
+    --muted: #6e6e73;
+    --line: rgba(60, 60, 67, 0.14);
+    --accent: #007aff;
+    --ok: #34c759;
+    --warn: #ff9f0a;
+    --bad: #ff3b30;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    min-height: 100%;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 56px);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: rgba(118, 118, 128, 0.14);
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    color: var(--accent);
+  }
+  .row-top {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr; } }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input, select, button {
+    font-family: inherit;
+    font-size: 15px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fafafa;
+    color: var(--text);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn.secondary { background: rgba(0,122,255,0.12); color: var(--accent); }
+  .btn.danger { background: rgba(255,59,48,0.12); color: var(--bad); }
+  .btn.ok { background: var(--ok); color: #fff; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fcfcfd;
+  }
+  .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+  }
+  .item-title { font-weight: 600; font-size: 14px; }
+  .item-sub { font-size: 12px; color: var(--muted); }
+  .bar-bg {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(118,118,128,0.16);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom) + 18px);
+    transform: translateX(-50%);
+    background: rgba(20,20,24,0.92);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .legend { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px; }
+  .legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" aria-label="Navegación principal">
+    <button class="tab active" data-tab="inicio">Inicio</button>
+    <button class="tab" data-tab="analisis">Análisis</button>
+    <button class="tab" data-tab="metas">Metas y Fijos</button>
+    <button class="tab" data-tab="ajustes">Ajustes</button>
+  </nav>
+
+  <div class="row-top">
+    <input type="month" id="mesSelector" style="max-width: 180px;">
+    <div class="pill" id="storageStatus"><span class="dot" id="storageDot"></span><span id="storageText">Verificando...</span></div>
+  </div>
+
+  <section id="tab-inicio">
+    <div class="card">
+      <div class="grid-3">
+        <div><div class="kpi-label">Ingresos</div><div class="kpi-val" id="kpiIngresos">$0.00</div></div>
+        <div><div class="kpi-label">Gastos</div><div class="kpi-val" id="kpiGastos">$0.00</div></div>
+        <div><div class="kpi-label">Balance</div><div class="kpi-val" id="kpiBalance">$0.00</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Nuevo movimiento (USD)</h2>
+      <form id="txForm">
+        <div class="form-grid">
+          <div><label for="txTipo">Tipo</label><select id="txTipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></div>
+          <div><label for="txMonto">Monto ($)</label><input type="number" step="0.01" min="0.01" id="txMonto" placeholder="0.00" required></div>
+          <div><label for="txCat">Categoría</label><select id="txCat"></select></div>
+          <div><label for="txFecha">Fecha</label><input type="date" id="txFecha" required></div>
+        </div>
+        <div style="margin-top:10px;"><label for="txNota">Nota</label><input type="text" id="txNota" placeholder="Ej. Supermercado, renta, sueldo..."></div>
+        <div class="btn-row"><button class="btn" type="submit">Guardar movimiento</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row-top" style="margin-bottom:8px;">
+        <h2 style="margin:0;">Movimientos del mes</h2>
+        <input type="search" id="buscarTx" placeholder="Buscar..." aria-label="Buscar movimientos" style="max-width:190px;padding:7px 10px;font-size:13px;">
+      </div>
+      <div class="list" id="txList"></div>
+    </div>
+  </section>
+
+  <section id="tab-analisis" class="hidden">
+    <div class="card">
+      <h2>Distribución de gastos</h2>
+      <div class="donut-wrap">
+        <svg id="donutSvg" width="150" height="150" viewBox="0 0 150 150"></svg>
+        <div class="legend" id="donutLegend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Límites mensuales por categoría</h2>
+      <div class="list" id="limitsList"></div>
+    </div>
+  </section>
+
+  <section id="tab-metas" class="hidden">
+    <div class="card">
+      <h2>Nueva meta de ahorro</h2>
+      <div class="form-grid">
+        <div><label for="metaNombre">Nombre</label><input type="text" id="metaNombre" placeholder="Fondo de emergencia"></div>
+        <div><label for="metaObj">Objetivo ($)</label><input type="number" step="0.01" min="0.01" id="metaObj" placeholder="1000"></div>
+      </div>
+      <div class="btn-row"><button class="btn secondary" id="addMetaBtn" type="button">Agregar meta</button></div>
+      <div class="list" id="metasList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Gastos fijos / suscripciones</h2>
+      <div class="form-grid">
+        <div><label for="fijoNombre">Concepto</label><input type="text" id="fijoNombre" placeholder="Internet / Renta"></div>
+        <div><label for="fijoMonto">Monto ($)</label><input type="number" step="0.01" min="0.01" id="fijoMonto" placeholder="60"></div>
+      </div>
+      <div class="btn-row"><button class="btn secondary" id="addFijoBtn" type="button">Agregar fijo</button></div>
+      <div class="list" id="fijosList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <section id="tab-ajustes" class="hidden">
+    <div class="card">
+      <h2>Respaldo completo (sin nube)</h2>
+      <p class="item-sub" style="margin:0 0 10px;">Descarga JSON + CSV y copia un resumen al portapapeles en un toque.</p>
+      <div class="btn-row">
+        <button class="btn ok" id="backupBtn" type="button">Hacer respaldo completo</button>
+        <label class="btn secondary" style="margin:0;cursor:pointer;">
+          Restaurar JSON
+          <input type="file" id="restoreInput" accept="application/json,.json" class="hidden">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Categorías y límites</h2>
+      <div class="form-grid">
+        <div><label for="catNombre">Nombre</label><input type="text" id="catNombre" placeholder="Mascotas"></div>
+        <div><label for="catEmoji">Emoji</label><input type="text" id="catEmoji" value="🐾" maxlength="4"></div>
+        <div><label for="catTipo">Tipo</label><select id="catTipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></div>
+        <div><label for="catLimite">Límite mensual ($)</label><input type="number" step="1" min="0" id="catLimite" placeholder="0"></div>
+      </div>
+      <div class="btn-row"><button class="btn" id="addCatBtn" type="button">Agregar categoría</button></div>
+      <div class="list" id="catsList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const LS_KEY = 'presupuesto_usd_v1';
+const DB_NAME = 'presupuesto_usd_db';
+const STORE_NAME = 'state';
+
+const DEFAULT_CATS = [
+  { id: 'vivienda', nombre: 'Vivienda', emoji: '🏠', color: '#007aff', tipo: 'gasto', limite: 1200 },
+  { id: 'comida', nombre: 'Supermercado', emoji: '🛒', color: '#34c759', tipo: 'gasto', limite: 500 },
+  { id: 'restaurantes', nombre: 'Restaurantes', emoji: '🍽️', color: '#ff9f0a', tipo: 'gasto', limite: 200 },
+  { id: 'transporte', nombre: 'Transporte', emoji: '🚗', color: '#5856d6', tipo: 'gasto', limite: 250 },
+  { id: 'servicios', nombre: 'Servicios', emoji: '💡', color: '#ffcc00', tipo: 'gasto', limite: 180 },
+  { id: 'salud', nombre: 'Salud', emoji: '🩺', color: '#ff3b30', tipo: 'gasto', limite: 150 },
+  { id: 'ocio', nombre: 'Ocio', emoji: '🎬', color: '#af52de', tipo: 'gasto', limite: 120 },
+  { id: 'compras', nombre: 'Compras', emoji: '🛍️', color: '#ff2d55', tipo: 'gasto', limite: 150 },
+  { id: 'sueldo', nombre: 'Sueldo', emoji: '💼', color: '#34c759', tipo: 'ingreso', limite: 0 },
+  { id: 'freelance', nombre: 'Extra', emoji: '⚡', color: '#007aff', tipo: 'ingreso', limite: 0 }
+];
+
+const hoy = new Date();
+const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}`;
+const fechaHoy = `${mesActual}-${String(hoy.getDate()).padStart(2,'0')}`;
+
+let state = {
+  mes: mesActual,
+  categorias: DEFAULT_CATS,
+  movimientos: [],
+  metas: [],
+  fijos: []
+};
+
+const $ = (id) => document.getElementById(id);
+const fmtUSD = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(n) || 0);
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveAll() {
+  const raw = JSON.stringify(state);
+  try { localStorage.setItem(LS_KEY, raw); } catch (_) {}
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(state, 'main');
+  } catch (_) {}
+}
+
+async function loadAll() {
+  let loaded = null;
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) loaded = JSON.parse(raw);
+  } catch (_) {}
+  try {
+    const db = await openDB();
+    const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get('main');
+    const idbData = await new Promise((res) => { req.onsuccess = () => res(req.result); req.onerror = () => res(null); });
+    if (idbData && (!loaded || (idbData.movimientos?.length || 0) >= (loaded.movimientos?.length || 0))) {
+      loaded = idbData;
+    }
+  } catch (_) {}
+  if (loaded && Array.isArray(loaded.categorias)) {
+    state = { ...state, ...loaded, mes: loaded.mes || mesActual };
+  }
+  if (navigator.storage && navigator.storage.persist) {
+    const persisted = await navigator.storage.persist().catch(() => false);
+    $('storageDot').className = persisted ? 'dot' : 'dot warn';
+    $('storageText').textContent = persisted ? 'Almacenamiento persistente' : 'Local / Temporal';
+  } else {
+    $('storageText').textContent = 'LocalStorage + IDB';
+  }
+}
+
+function getCat(id) {
+  return state.categorias.find(c => c.id === id) || { nombre: 'Otro', emoji: '💳', color: '#8e8e93', limite: 0 };
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function render() {
+  $('mesSelector').value = state.mes;
+  const tipoActual = $('txTipo').value;
+  const catsTipo = state.categorias.filter(c => c.tipo === tipoActual);
+  $('txCat').innerHTML = catsTipo.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.emoji)} ${escapeHTML(c.nombre)}</option>`).join('');
+
+  const movMes = state.movimientos.filter(m => (m.fecha || '').startsWith(state.mes));
+  const q = ($('buscarTx').value || '').trim().toLowerCase();
+  const filtrados = movMes.filter(m => {
+    const cat = getCat(m.catId);
+    return !q || (m.nota || '').toLowerCase().includes(q) || cat.nombre.toLowerCase().includes(q);
+  });
+
+  const ingresos = movMes.filter(m => m.tipo === 'ingreso').reduce((a,b) => a + b.monto, 0);
+  const gastos = movMes.filter(m => m.tipo === 'gasto').reduce((a,b) => a + b.monto, 0);
+  $('kpiIngresos').textContent = fmtUSD(ingresos);
+  $('kpiGastos').textContent = fmtUSD(gastos);
+  $('kpiBalance').textContent = fmtUSD(ingresos - gastos);
+
+  $('txList').innerHTML = filtrados.length ? filtrados.map(m => {
+    const cat = getCat(m.catId);
+    const sign = m.tipo === 'ingreso' ? '+' : '-';
+    const col = m.tipo === 'ingreso' ? 'var(--ok)' : 'var(--text)';
+    return `<div class="item">
+      <div class="item-left">
+        <div class="badge" style="background:${escapeHTML(cat.color)}22;">${escapeHTML(cat.emoji)}</div>
+        <div>
+          <div class="item-title">${escapeHTML(m.nota || cat.nombre)}</div>
+          <div class="item-sub">${escapeHTML(cat.nombre)} · ${escapeHTML(m.fecha)}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <strong style="color:${col};">${sign}${fmtUSD(m.monto)}</strong>
+        <button class="btn danger" style="padding:6px 9px;font-size:12px;" onclick="delTx('${escapeHTML(m.id)}')" aria-label="Eliminar movimiento">✕</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="item-sub">Sin movimientos en este mes.</div>';
+
+  const gastosCats = state.categorias.filter(c => c.tipo === 'gasto').map(c => {
+    const total = movMes.filter(m => m.tipo === 'gasto' && m.catId === c.id).reduce((a,b) => a + b.monto, 0);
+    return { ...c, total };
+  }).filter(c => c.total > 0);
+
+  const totalG = gastosCats.reduce((a,b) => a + b.total, 0);
+  let offset = 0;
+  const r = 54, circ = 2 * Math.PI * r;
+  $('donutSvg').innerHTML = totalG ? gastosCats.map(c => {
+    const frac = c.total / totalG;
+    const len = frac * circ;
+    const circle = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${escapeHTML(c.color)}" stroke-width="20" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 75 75)"/>`;
+    offset += len;
+    return circle;
+  }).join('') : `<circle cx="75" cy="75" r="${r}" fill="none" stroke="#e5e5ea" stroke-width="20"/>`;
+
+  $('donutLegend').innerHTML = gastosCats.length ? gastosCats.map(c =>
+    `<div class="legend-row"><span><span class="swatch" style="background:${escapeHTML(c.color)}"></span>${escapeHTML(c.emoji)} ${escapeHTML(c.nombre)}</span><strong>${fmtUSD(c.total)}</strong></div>`
+  ).join('') : '<div class="item-sub">Aún no hay gastos este mes.</div>';
+
+  $('limitsList').innerHTML = state.categorias.filter(c => c.tipo === 'gasto' && c.limite > 0).map(c => {
+    const gastado = movMes.filter(m => m.tipo === 'gasto' && m.catId === c.id).reduce((a,b) => a + b.monto, 0);
+    const pct = Math.min(100, (gastado / c.limite) * 100);
+    const color = pct >= 100 ? 'var(--bad)' : pct >= 80 ? 'var(--warn)' : 'var(--ok)';
+    return `<div class="item" style="display:block;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span>${escapeHTML(c.emoji)} ${escapeHTML(c.nombre)}</span>
+        <strong>${fmtUSD(gastado)} / ${fmtUSD(c.limite)}</strong>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+    </div>`;
+  }).join('') || '<div class="item-sub">Define límites en Ajustes.</div>';
+
+  $('metasList').innerHTML = state.metas.map(m => {
+    const pct = Math.min(100, ((m.actual || 0) / (m.objetivo || 1)) * 100);
+    return `<div class="item" style="display:block;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div><div class="item-title">${escapeHTML(m.nombre)}</div><div class="item-sub">${fmtUSD(m.actual || 0)} de ${fmtUSD(m.objetivo)}</div></div>
+        <button class="btn secondary" style="padding:7px 10px;font-size:12px;" onclick="abonarMeta('${escapeHTML(m.id)}')">+$50</button>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:var(--accent);"></div></div>
+    </div>`;
+  }).join('') || '<div class="item-sub">Sin metas todavía.</div>';
+
+  $('fijosList').innerHTML = state.fijos.map(f => `<div class="item">
+    <div><div class="item-title">${escapeHTML(f.nombre)}</div><div class="item-sub">${fmtUSD(f.monto)}</div></div>
+    <button class="btn ok" style="padding:7px 10px;font-size:12px;" onclick="registrarFijo('${escapeHTML(f.id)}')">Registrar hoy</button>
+  </div>`).join('') || '<div class="item-sub">Sin gastos fijos.</div>';
+
+  $('catsList').innerHTML = state.categorias.map(c => `<div class="item">
+    <div class="item-left">
+      <div class="badge" style="background:${escapeHTML(c.color)}22;">${escapeHTML(c.emoji)}</div>
+      <div><div class="item-title">${escapeHTML(c.nombre)}</div><div class="item-sub">${escapeHTML(c.tipo)}${c.limite ? ' · Límite ' + fmtUSD(c.limite) : ''}</div></div>
+    </div>
+    <button class="btn danger" style="padding:6px 9px;font-size:12px;" onclick="delCat('${escapeHTML(c.id)}')" aria-label="Eliminar categoría">✕</button>
+  </div>`).join('');
+}
+
+window.delTx = async (id) => { state.movimientos = state.movimientos.filter(m => m.id !== id); await saveAll(); render(); toast('Eliminado'); };
+window.abonarMeta = async (id) => { const m = state.metas.find(x => x.id === id); if (m) { m.actual = (m.actual || 0) + 50; await saveAll(); render(); toast('Abonados $50'); } };
+window.registrarFijo = async (id) => {
+  const f = state.fijos.find(x => x.id === id);
+  if (!f) return;
+  state.movimientos.unshift({ id: crypto.randomUUID(), tipo: 'gasto', monto: f.monto, catId: 'servicios', fecha: fechaHoy, nota: f.nombre });
+  await saveAll(); render(); toast('Fijo registrado');
+};
+window.delCat = async (id) => { state.categorias = state.categorias.filter(c => c.id !== id); await saveAll(); render(); toast('Categoría eliminada'); };
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    ['inicio','analisis','metas','ajustes'].forEach(sec => $('tab-'+sec).classList.toggle('hidden', sec !== t));
+  });
+});
+
+$('txTipo').addEventListener('change', render);
+$('mesSelector').addEventListener('change', async (e) => { state.mes = e.target.value || mesActual; await saveAll(); render(); });
+$('buscarTx').addEventListener('input', render);
+
+$('txForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const monto = parseFloat($('txMonto').value);
+  if (!monto || monto <= 0) return;
+  state.movimientos.unshift({
+    id: crypto.randomUUID(),
+    tipo: $('txTipo').value,
+    monto,
+    catId: $('txCat').value,
+    fecha: $('txFecha').value || fechaHoy,
+    nota: $('txNota').value.trim()
+  });
+  $('txMonto').value = '';
+  $('txNota').value = '';
+  await saveAll();
+  render();
+  toast('Guardado');
+});
+
+$('addMetaBtn').addEventListener('click', async () => {
+  const nombre = $('metaNombre').value.trim();
+  const objetivo = parseFloat($('metaObj').value);
+  if (!nombre || !objetivo || objetivo <= 0) return;
+  state.metas.push({ id: crypto.randomUUID(), nombre, objetivo, actual: 0 });
+  $('metaNombre').value = ''; $('metaObj').value = '';
+  await saveAll(); render(); toast('Meta agregada');
+});
+
+$('addFijoBtn').addEventListener('click', async () => {
+  const nombre = $('fijoNombre').value.trim();
+  const monto = parseFloat($('fijoMonto').value);
+  if (!nombre || !monto || monto <= 0) return;
+  state.fijos.push({ id: crypto.randomUUID(), nombre, monto });
+  $('fijoNombre').value = ''; $('fijoMonto').value = '';
+  await saveAll(); render(); toast('Fijo agregado');
+});
+
+$('addCatBtn').addEventListener('click', async () => {
+  const nombre = $('catNombre').value.trim();
+  if (!nombre) return;
+  const palette = ['#007aff','#34c759','#ff9f0a','#af52de','#ff2d55','#5ac8fa'];
+  state.categorias.push({
+    id: 'cat_' + Date.now(),
+    nombre,
+    emoji: $('catEmoji').value.trim() || '🏷️',
+    color: palette[state.categorias.length % palette.length],
+    tipo: $('catTipo').value,
+    limite: parseFloat($('catLimite').value) || 0
+  });
+  $('catNombre').value = ''; $('catLimite').value = '';
+  await saveAll(); render(); toast('Categoría creada');
+});
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('backupBtn').addEventListener('click', async () => {
+  const stamp = new Date().toISOString().slice(0,10);
+  downloadFile(`presupuesto-${stamp}.json`, JSON.stringify(state, null, 2), 'application/json');
+  const csvRows = ['fecha,tipo,categoria,monto,nota'];
+  state.movimientos.forEach(m => {
+    const cat = getCat(m.catId).nombre;
+    const csv = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    csvRows.push(`${csv(m.fecha)},${csv(m.tipo)},${csv(cat)},${m.monto},${csv(m.nota || '')}`);
+  });
+  downloadFile(`presupuesto-${stamp}.csv`, csvRows.join('\n'), 'text/csv;charset=utf-8');
+  const resumen = `Presupuesto ${state.mes} | Movimientos: ${state.movimientos.length}`;
+  try { await navigator.clipboard.writeText(resumen); } catch (_) {}
+  toast('Respaldo JSON + CSV listo');
+});
+
+$('restoreInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (Array.isArray(parsed.categorias) && Array.isArray(parsed.movimientos)) {
+      state = { ...state, ...parsed };
+      await saveAll(); render(); toast('Respaldo restaurado');
+    } else {
+      toast('Archivo JSON inválido');
+    }
+  } catch (_) { toast('Archivo JSON inválido'); }
+  e.target.value = '';
+});
+
+(async function init() {
+  $('txFecha').value = fechaHoy;
+  await loadAll();
+  render();
+})();
+</script>
+</body>
+</html>
