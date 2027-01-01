@@ -1,0 +1,20 @@
+@media (prefers-reduced-motion: no-preference) {
+  /* Salida y entrada al pasar de una página a otra. */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: motion-out 180ms ease-in both; }
+  ::view-transition-new(root) { animation: motion-in 260ms ease-out both; }
+  .mobile-nav { view-transition-name: main-nav; }
+
+  .modal { display: flex; visibility: hidden; opacity: 0; transition: opacity 220ms ease, visibility 0s linear 220ms; }
+  .modal.open { visibility: visible; opacity: 1; transition: opacity 220ms ease; }
+  .modal .dialog { transform: translateY(28px); transition: transform 220ms ease; }
+  .modal.open .dialog { transform: none; }
+
+  details[open] > :not(summary) { animation: motion-in 220ms ease-out; }
+
+  .toast { translate: 0 10px; transition: opacity 220ms ease, translate 220ms ease; }
+  .toast.show { translate: 0 0; }
+
+  @keyframes motion-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes motion-out { to { opacity: 0; transform: translateY(8px); } }
+}

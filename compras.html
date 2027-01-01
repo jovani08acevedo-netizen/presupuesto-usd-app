@@ -61,6 +61,7 @@ body{background:var(--bg);color:var(--ink)}
   }
 }
 </style>
+<link rel="stylesheet" href="./motion.css">
 </head>
 <body>
 <main class="shell">
@@ -146,6 +147,7 @@ body{background:var(--bg);color:var(--ink)}
 <div class="modal" id="assistantModal" role="dialog" aria-modal="true" aria-labelledby="assistantTitle">
   <div class="dialog"><div class="dialog-head"><h2 id="assistantTitle">Sugerencia editable</h2><button class="btn ghost" type="button" id="closeAssistant">Cerrar</button></div><p class="sub">Asistente local de ejemplo. Revisa antes de añadir a la lista.</p><div class="field" style="margin-top:12px"><label for="suggestionText">Artículos sugeridos (uno por línea)</label><textarea id="suggestionText" rows="5"></textarea></div><div class="btn-row"><button class="btn" id="acceptSuggestions">Añadir a mi lista</button><button class="btn secondary" id="cancelSuggestions">Ahora no</button></div><p class="fine">No hay una API de IA configurada: las sugerencias son reglas de demostración, no análisis automático.</p></div>
 </div>
+<script src="./motion.js"></script>
 <script>
 const STORE='valeisac_compras_v1';
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n)||0);
@@ -223,7 +225,7 @@ function renderRecipes(){
   $('recipeList').innerHTML=recipes.map(r=>{const photos=r.photos|| (r.photo?[r.photo]:[]);return `<article class="recipe"><div>${photos.length?`<div class="photo-gallery">${photos.slice(0,3).map(p=>`<img class="photo-thumb" style="width:60px;height:60px" src="${esc(p)}" alt="Foto de ${esc(r.name)}">`).join('')}</div>`:'<div class="photo-thumb photo-empty">🍲</div>'}</div><div><h3>${esc(r.name)}</h3><p><span class="tag">${esc(r.category)}</span></p><p>${Number(r.servings)||1} porciones · ${money(recipeCost(r))}/porción</p><p>${esc((r.ingredients||[]).slice(0,3).join(' · '))}${(r.ingredients||[]).length>3?' · …':''}</p></div><div class="recipe-actions"><button class="btn secondary" data-recipe-edit="${esc(r.id)}">Editar</button><button class="btn ghost" data-recipe-duplicate="${esc(r.id)}">Duplicar</button><button class="btn ghost" data-send-ingredients="${esc(r.id)}">A compras</button><button class="btn danger" data-recipe-delete="${esc(r.id)}">Borrar</button></div></article>`}).join('');
 }
 function render(){renderBudget();renderList();renderRecipes();$('weekLabel').textContent=`Semana del ${new Intl.DateTimeFormat('es',{day:'numeric',month:'short'}).format(weekStartDate)} · actualiza los montos cuando los necesites`}
-function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function switchView(name){const show=()=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};if($(`view-${name}`).classList.contains('active'))show();else Motion.swap(show)}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
 function rerenderSave(message){if(save()){render();if(message)notify(message)}}
 document.addEventListener('input',e=>{

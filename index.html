@@ -254,6 +254,7 @@
   }
 </style>
 <link rel="stylesheet" href="./dashboard.css">
+<link rel="stylesheet" href="./motion.css">
 </head>
 <body>
 <div class="wrap">
@@ -485,6 +486,7 @@
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="./motion.js"></script>
 <script src="./finance-storage.js"></script>
 <script src="./dashboard.js"></script>
 <script>
@@ -774,7 +776,13 @@ async function registrarFijo(id) {
   await saveAll(); render(); toast('Fijo registrado');
 }
 
-function openSection(name) {
+function openSection(name, animate = true) {
+  if (animate && $('tab-' + name).classList.contains('hidden')) return Motion.swap(() => showSection(name));
+  showSection(name);
+  return Promise.resolve();
+}
+
+function showSection(name) {
   ['inicio', 'movimientos', 'presupuesto', 'mas', 'analisis', 'metas', 'ajustes', 'pagos'].forEach(section => {
     $('tab-' + section).classList.toggle('hidden', section !== name);
   });
@@ -797,8 +805,8 @@ function openSection(name) {
 
 document.querySelectorAll('[data-open-tab]').forEach(button =>
   button.addEventListener('click', () => openSection(button.dataset.openTab)));
-$('alertsButton').addEventListener('click', () => {
-  openSection('inicio');
+$('alertsButton').addEventListener('click', async () => {
+  await openSection('inicio');
   $('homeAlerts').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
 });
 
@@ -1068,7 +1076,7 @@ $('restoreInput').addEventListener('change', async (e) => {
   initDashboard();
   render();
   const section = new URLSearchParams(location.search).get('seccion');
-  openSection(['inicio', 'movimientos', 'presupuesto', 'mas', 'analisis', 'metas', 'ajustes', 'pagos'].includes(section) ? section : 'inicio');
+  openSection(['inicio', 'movimientos', 'presupuesto', 'mas', 'analisis', 'metas', 'ajustes', 'pagos'].includes(section) ? section : 'inicio', false);
 })().catch(() => {
   $('storageDot').className = 'dot warn';
   $('storageText').textContent = 'Error al leer los datos';
