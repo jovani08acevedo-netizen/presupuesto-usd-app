@@ -728,14 +728,14 @@ function openSection(name) {
   document.querySelector('.page-heading h1').textContent = headings[name];
   document.querySelector('.page-heading .eyebrow').textContent = name === 'inicio' ? 'Tu resumen financiero' : 'Vale & Isac';
   document.querySelector('.page-subtitle').classList.toggle('hidden', name !== 'inicio');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 document.querySelectorAll('[data-open-tab]').forEach(button =>
   button.addEventListener('click', () => openSection(button.dataset.openTab)));
 $('alertsButton').addEventListener('click', () => {
   openSection('inicio');
-  $('homeAlerts').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('homeAlerts').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
 });
 
 $('mesSelector').addEventListener('change', async (e) => { state.mes = e.target.value || mesActual; await saveAll(); render(); });

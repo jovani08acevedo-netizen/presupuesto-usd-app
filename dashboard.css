@@ -164,3 +164,14 @@ html[data-theme="dark"] .home-progress { background: #405447; }
   .home-activity .filters { width: 100%; }
 }
 @media (max-width:380px) { .summary-metrics > div { padding:9px 7px; } .summary-metrics strong { font-size:14px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wrap > section:not(.hidden) { animation: section-enter 280ms ease-out; }
+  @keyframes section-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

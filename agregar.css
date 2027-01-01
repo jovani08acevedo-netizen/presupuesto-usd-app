@@ -34,3 +34,10 @@ html[data-theme="dark"] #txSubmit { color:#102015; }
 #status { color:var(--muted); }
 :focus-visible { outline:3px solid #d99a36; outline-offset:2px; }
 @media(max-width:370px) { .grid { grid-template-columns:1fr; gap:0; } .calculator-controls { grid-template-columns:1fr 1fr; } .card { padding:16px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .card { animation: form-enter 280ms ease-out; }
+  @keyframes form-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
