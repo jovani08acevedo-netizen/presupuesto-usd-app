@@ -12,10 +12,20 @@ La frecuencia de cada ingreso es orientativa. Las proyecciones suponen que ese i
 (52 semanas, 24 quincenas o 12 meses al año); no crean movimientos ni garantizan ingresos futuros.
 Los avisos de presupuesto aparecen al 70 %, 90 % y 100 % del límite mensual.
 
-Desde Ajustes se puede cambiar el modo claro/oscuro y descargar un respaldo JSON de movimientos,
-categorías, metas, pagos recurrentes, pagos programados y el plan de efectivo, además de un CSV de movimientos. La restauración reemplaza
-esos datos: descarga antes una copia actual. Los datos de la página Compras y recetas son independientes
-y no están incluidos en ese respaldo. Conservar copias externas para protegerse de pérdida del navegador.
+Desde Ajustes se puede cambiar el modo claro/oscuro y descargar un respaldo JSON de los datos
+financieros, Compras, recetas y apariencia guardados en el mismo navegador, además de un CSV de
+movimientos. La restauración reemplaza los datos incluidos: descarga antes una copia actual y cierra
+las otras pestañas de la aplicación. Los respaldos anteriores siguen siendo compatibles y no
+reemplazan los datos de Compras o apariencia, que no estaban incluidos. Si nunca se guardaron datos
+de Compras en el dispositivo de origen, restaurar ese respaldo tampoco reemplaza los existentes.
+Conserva copias externas para protegerte de pérdida del navegador.
+
+Al registrar un gasto se puede adjuntar una fotografía del recibo desde la cámara o la galería.
+La imagen se reduce y se guarda con el movimiento; puede consultarse desde la lista y se incluye
+en el respaldo JSON. Las fotos ocupan espacio del dispositivo y no se incluyen en el CSV.
+La lista de movimientos permite buscar en todo el historial y filtrar por tipo, categoría y fechas.
+Las nuevas aportaciones a metas guardan su fecha e importe; los totales anteriores se conservan,
+pero sus aportaciones individuales no pueden reconstruirse si no se habían registrado.
 
 El calendario contiene recordatorios manuales. Marcar un pago como pagado no crea un movimiento;
 regístralo por separado una sola vez si quieres incluirlo en los totales históricos. El indicador

@@ -313,8 +313,11 @@
       <div class="row-top" style="margin-bottom:8px;">
         <div><h2 class="section-title" style="margin:0;">Actividad reciente</h2><p class="section-caption" style="margin:5px 0 0;">Consulta y administra tus movimientos</p></div>
         <div class="filters">
-          <select id="txFilter" aria-label="Filtrar movimientos"><option value="todos">Todos</option><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select>
-          <input type="search" id="buscarTx" placeholder="Buscar..." aria-label="Buscar movimientos" style="max-width:170px;padding:8px 10px;font-size:12px;">
+          <input type="search" id="buscarTx" placeholder="Buscar movimientos" aria-label="Buscar movimientos" style="max-width:170px;padding:8px 10px;font-size:12px;">
+          <select id="txFilter" aria-label="Filtrar por tipo"><option value="todos">Todos los tipos</option><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select>
+          <select id="txCategoryFilter" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
+          <label for="txFrom">Desde</label><input type="date" id="txFrom">
+          <label for="txTo">Hasta</label><input type="date" id="txTo">
         </div>
       </div>
       <div class="list" id="txList"></div>
@@ -386,6 +389,15 @@
           <p class="muted-note income-estimate" id="incomeEstimate" aria-live="polite"></p>
         </div>
         <div style="margin-top:12px;"><label for="txNota">Nota (opcional)</label><input type="text" id="txNota" maxlength="120" placeholder="Ej. Compra semanal, renta, sueldo..."></div>
+        <div id="receiptFields" style="margin-top:12px;">
+          <label>Recibo (opcional)</label>
+          <div class="btn-row">
+            <label class="btn secondary" style="cursor:pointer;">Tomar foto<input id="receiptCamera" type="file" accept="image/*" capture="environment" class="hidden"></label>
+            <label class="btn secondary" style="cursor:pointer;">Elegir imagen<input id="receiptGallery" type="file" accept="image/*" class="hidden"></label>
+            <button type="button" class="btn secondary hidden" id="removeReceipt">Quitar recibo</button>
+          </div>
+          <img id="movementReceiptPreview" class="hidden" alt="Vista previa del recibo" style="max-width:100%;max-height:240px;margin-top:12px;border-radius:12px;">
+        </div>
         <div class="btn-row"><button class="btn" id="txSubmit" type="submit">Guardar movimiento</button><button class="btn secondary hidden" id="cancelEditBtn" type="button">Cancelar edición</button></div>
       </form>
     </div>
@@ -455,7 +467,7 @@
 
     <div class="card">
       <h2 class="section-title">Tus datos, siempre tuyos</h2>
-      <p class="muted-note" style="margin:8px 0 12px;">La información se guarda en este dispositivo. El JSON respalda movimientos, categorías, metas, pagos recurrentes, calendario y plan de efectivo; no incluye Compras ni recetas. El CSV sirve para abrir movimientos en una hoja de cálculo.</p>
+      <p class="muted-note" style="margin:8px 0 12px;">La información se guarda en este dispositivo. El JSON incluye las finanzas, Compras, recetas y la apariencia guardadas en este navegador. El CSV contiene los movimientos. Cierra otras pestañas de la aplicación antes de restaurar.</p>
       <div class="btn-row"><button class="btn secondary" id="themeToggle" type="button" aria-pressed="false">Activar modo oscuro</button></div>
       <div class="btn-row">
         <button class="btn ok" id="backupBtn" type="button">Descargar respaldo y CSV</button>
@@ -496,6 +508,8 @@
 const LS_KEY = 'presupuesto_usd_v1';
 const DB_NAME = 'presupuesto_usd_db';
 const STORE_NAME = 'state';
+const SHOPPING_KEY = 'valeisac_compras_v1';
+const THEME_KEY = 'valeisac_tema';
 
 const DEFAULT_CATS = [
   { id: 'vivienda', nombre: 'Vivienda', emoji: '🏠', color: '#007aff', tipo: 'gasto', limite: 1200 },
@@ -527,6 +541,9 @@ let state = {
 const $ = (id) => document.getElementById(id);
 const fmtUSD = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(n) || 0);
 let saveQueue = Promise.resolve();
+let receiptDraft = null;
+let receiptLoading = false;
+let receiptVersion = 0;
 
 function toast(msg) {
   const el = $('toast');
@@ -636,10 +653,17 @@ function render() {
   const movMes = state.movimientos.filter(m => (m.fecha || '').startsWith(state.mes));
   const q = ($('buscarTx').value || '').trim().toLowerCase();
   const filtroTipo = $('txFilter').value;
-  const filtrados = movMes.filter(m => {
+  const filtroCat = $('txCategoryFilter').value;
+  $('txCategoryFilter').innerHTML = '<option value="">Todas las categorías</option>' +
+    state.categorias.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.emoji || '')} ${escapeHTML(c.nombre)}</option>`).join('');
+  if (state.categorias.some(c => c.id === filtroCat)) $('txCategoryFilter').value = filtroCat;
+  const desde = $('txFrom').value;
+  const hasta = $('txTo').value;
+  const filtrados = state.movimientos.filter(m => {
     const cat = getCat(m.catId);
-    const matchesText = !q || (m.nota || '').toLowerCase().includes(q) || cat.nombre.toLowerCase().includes(q);
-    return matchesText && (filtroTipo === 'todos' || m.tipo === filtroTipo);
+    const matchesText = !q || [m.nota, m.fuente, cat.nombre].some(value => String(value || '').toLowerCase().includes(q));
+    return matchesText && (filtroTipo === 'todos' || m.tipo === filtroTipo) &&
+      (!filtroCat || m.catId === filtroCat) && (!desde || m.fecha >= desde) && (!hasta || m.fecha <= hasta);
   }).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
 
   $('txList').innerHTML = filtrados.length ? filtrados.map(m => {
@@ -661,8 +685,8 @@ function render() {
           <button class="icon-btn delete" type="button" data-delete-tx="${escapeHTML(m.id)}" aria-label="Eliminar movimiento">✕</button>
         </div>
       </div>
-    </div>`;
-  }).join('') : '<div class="empty-state">No hay movimientos que coincidan. Prueba otro filtro o registra uno nuevo.</div>';
+    </div>${m.recibo && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(m.recibo) ? `<details><summary>Ver recibo</summary><img src="${escapeHTML(m.recibo)}" alt="Recibo de ${escapeHTML(m.nota || cat.nombre)}" style="display:block;max-width:100%;max-height:400px;margin:10px auto;border-radius:12px;"></details>` : ''}`;
+  }).join('') : `<div class="empty-state">${desde && hasta && desde > hasta ? 'La fecha inicial debe ser anterior o igual a la fecha final.' : 'No hay movimientos que coincidan. Prueba otro filtro o registra uno nuevo.'}</div>`;
 
   const gastosCats = state.categorias.filter(c => c.tipo === 'gasto').map(c => {
     const total = movMes.filter(m => m.tipo === 'gasto' && m.catId === c.id).reduce((a,b) => a + b.monto, 0);
@@ -713,6 +737,7 @@ function render() {
         </div>
       </div>
       <div class="bar-bg goal-progress"><div class="bar-fill" style="width:${pct}%;"></div></div>
+      ${Array.isArray(m.aportes) && m.aportes.length ? `<details><summary>Historial de aportaciones</summary>${m.aportes.map(a => `<div class="item-sub">${escapeHTML(a.fecha)} · ${fmtUSD(a.monto)}</div>`).join('')}</details>` : ''}
     </div>`;
   }).join('') || '<div class="empty-state">Aún no tienes metas. Crea una para darle rumbo a tu ahorro.</div>';
 
@@ -748,6 +773,9 @@ async function registrarFijo(id) {
 
 function resetTxForm() {
   $('txForm').reset();
+  receiptVersion++;
+  receiptDraft = null;
+  updateReceiptPreview();
   $('txEditId').value = '';
   $('txFormTitle').textContent = 'Añadir movimiento';
   $('txSubmit').textContent = 'Guardar movimiento';
@@ -768,12 +796,81 @@ document.querySelectorAll('.tab[data-tab]').forEach(btn => {
 
 $('txTipo').addEventListener('change', render);
 $('txTipo').addEventListener('change', updateIncomeDetails);
+$('txTipo').addEventListener('change', updateReceiptPreview);
 $('txMonto').addEventListener('input', updateIncomeDetails);
 $('txFrecuencia').addEventListener('change', updateIncomeDetails);
 $('mesSelector').addEventListener('change', async (e) => { state.mes = e.target.value || mesActual; await saveAll(); render(); });
 $('buscarTx').addEventListener('input', render);
 $('txFilter').addEventListener('change', render);
+['txCategoryFilter', 'txFrom', 'txTo'].forEach(id => $(id).addEventListener('change', render));
 $('cancelEditBtn').addEventListener('click', resetTxForm);
+
+function updateReceiptPreview() {
+  const isExpense = $('txTipo').value === 'gasto';
+  $('receiptFields').classList.toggle('hidden', !isExpense);
+  $('movementReceiptPreview').classList.toggle('hidden', !receiptDraft);
+  $('removeReceipt').classList.toggle('hidden', !receiptDraft);
+  if (receiptDraft) $('movementReceiptPreview').src = receiptDraft;
+  else $('movementReceiptPreview').removeAttribute('src');
+}
+
+async function loadReceipt(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    toast('Selecciona una imagen válida');
+    return;
+  }
+  receiptLoading = true;
+  const version = ++receiptVersion;
+  $('txSubmit').disabled = true;
+  $('receiptCamera').disabled = true;
+  $('receiptGallery').disabled = true;
+  $('removeReceipt').disabled = true;
+  try {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('No se pudo abrir la imagen'));
+        image.src = url;
+      });
+      const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('No se pudo procesar la imagen');
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const imageData = canvas.toDataURL('image/jpeg', 0.75);
+      if (version === receiptVersion) {
+        receiptDraft = imageData;
+        updateReceiptPreview();
+      }
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } catch (error) {
+    if (version === receiptVersion) toast('No se pudo abrir el recibo. Prueba otra imagen.');
+  } finally {
+    receiptLoading = false;
+    $('txSubmit').disabled = false;
+    $('receiptCamera').disabled = false;
+    $('receiptGallery').disabled = false;
+    $('removeReceipt').disabled = false;
+  }
+}
+
+['receiptCamera', 'receiptGallery'].forEach(id => {
+  $(id).addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (file) await loadReceipt(file);
+    event.target.value = '';
+  });
+});
+$('removeReceipt').addEventListener('click', () => {
+  receiptDraft = null;
+  updateReceiptPreview();
+});
 
 $('savePlanBtn').addEventListener('click', async () => {
   const balance = Number($('planBalance').value);
@@ -808,6 +905,7 @@ $('scheduledPaymentForm').addEventListener('submit', async event => {
 
 $('txForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (receiptLoading) { toast('Espera a que termine de cargar el recibo'); return; }
   const monto = parseFloat($('txMonto').value);
   if (!Number.isFinite(monto) || monto <= 0 || !$('txCat').value || !$('txFecha').value) {
     toast('Revisa el monto, la categoría y la fecha');
@@ -822,7 +920,8 @@ $('txForm').addEventListener('submit', async (e) => {
     fecha: $('txFecha').value,
     nota: $('txNota').value.trim(),
     fuente: $('txTipo').value === 'ingreso' ? $('txFuente').value.trim() : '',
-    frecuenciaIngreso: $('txTipo').value === 'ingreso' ? $('txFrecuencia').value : ''
+    frecuenciaIngreso: $('txTipo').value === 'ingreso' ? $('txFrecuencia').value : '',
+    recibo: receiptDraft
   };
   if (editId) {
     const index = state.movimientos.findIndex(m => m.id === editId);
@@ -832,8 +931,8 @@ $('txForm').addEventListener('submit', async (e) => {
     state.movimientos.unshift(movement);
   }
   const wasEditing = Boolean(editId);
-  resetTxForm();
   await saveAll();
+  resetTxForm();
   render();
   toast(wasEditing ? 'Movimiento actualizado' : 'Movimiento guardado');
 });
@@ -899,6 +998,9 @@ document.addEventListener('click', async (event) => {
     $('txNota').value = movement.nota || '';
     $('txFuente').value = movement.fuente || '';
     $('txFrecuencia').value = movement.frecuenciaIngreso || '';
+    receiptVersion++;
+    receiptDraft = movement.recibo || null;
+    updateReceiptPreview();
     updateIncomeDetails();
     $('txFormTitle').textContent = 'Editar movimiento';
     $('txSubmit').textContent = 'Guardar cambios';
@@ -914,6 +1016,8 @@ document.addEventListener('click', async (event) => {
     const amount = Number(input.value);
     if (!goal || !Number.isFinite(amount) || amount <= 0) { toast('Indica un aporte mayor que cero'); return; }
     goal.actual = (Number(goal.actual) || 0) + amount;
+    if (!Array.isArray(goal.aportes)) goal.aportes = [];
+    goal.aportes.push({ fecha: localDateKey(new Date()), monto: amount });
     await saveAll(); render(); toast(`Aporte de ${fmtUSD(amount)} registrado`);
   } else if (button.dataset.deleteGoal) {
     if (!confirm('¿Eliminar esta meta?')) return;
@@ -957,7 +1061,17 @@ function downloadFile(filename, content, mime) {
 
 $('backupBtn').addEventListener('click', async () => {
   const stamp = new Date().toISOString().slice(0,10);
-  downloadFile(`presupuesto-${stamp}.json`, JSON.stringify(state, null, 2), 'application/json');
+  let shopping, theme;
+  try {
+    const rawShopping = localStorage.getItem(SHOPPING_KEY);
+    shopping = rawShopping === null ? null : JSON.parse(rawShopping);
+    theme = localStorage.getItem(THEME_KEY);
+  } catch (error) {
+    toast('No se pudo leer Compras o la apariencia; no se creó el respaldo');
+    return;
+  }
+  const backup = { formato: 'valeisac-respaldo', version: 1, finanzas: state, compras: shopping, apariencia: theme };
+  downloadFile(`presupuesto-${stamp}.json`, JSON.stringify(backup, null, 2), 'application/json');
   const csvRows = ['fecha,tipo,categoria,monto,nota'];
   state.movimientos.forEach(m => {
     const cat = getCat(m.catId).nombre;
@@ -974,7 +1088,9 @@ $('restoreInput').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   try {
-    const parsed = JSON.parse(await file.text());
+    const fileData = JSON.parse(await file.text());
+    const isBundle = fileData?.formato === 'valeisac-respaldo';
+    const parsed = isBundle ? fileData.finanzas : fileData;
     const optionalString = value => value === undefined || typeof value === 'string';
     const validGoal = m => m && typeof m.id === 'string' && typeof m.nombre === 'string' &&
       Number.isFinite(Number(m.objetivo)) && Number(m.objetivo) > 0 &&
@@ -989,7 +1105,12 @@ $('restoreInput').addEventListener('change', async (e) => {
     const validCalendarPayment = payment => payment && typeof payment.id === 'string' &&
       typeof payment.name === 'string' && Number.isFinite(Number(payment.amount)) &&
       Number(payment.amount) > 0 && validDateKey(payment.date) && typeof payment.paid === 'boolean';
-    const valid = parsed && Array.isArray(parsed.categorias) && Array.isArray(parsed.movimientos) &&
+    const shopping = isBundle ? fileData.compras : null;
+    const validShopping = shopping === null || (shopping && typeof shopping === 'object' && !Array.isArray(shopping) &&
+      ['items', 'envelopes', 'recipes', 'excluded'].every(key => shopping[key] === undefined || Array.isArray(shopping[key])));
+    const validBundle = !isBundle || (fileData.version === 1 && validShopping &&
+      (fileData.apariencia === null || ['light', 'dark'].includes(fileData.apariencia)));
+    const valid = validBundle && parsed && Array.isArray(parsed.categorias) && Array.isArray(parsed.movimientos) &&
       (parsed.mes === undefined || (typeof parsed.mes === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(parsed.mes))) &&
       parsed.categorias.every(c => c && typeof c.id === 'string' && typeof c.nombre === 'string' && ['gasto', 'ingreso'].includes(c.tipo)) &&
       parsed.movimientos.every(m => m && typeof m.id === 'string' && ['gasto', 'ingreso'].includes(m.tipo) &&
@@ -1000,9 +1121,12 @@ $('restoreInput').addEventListener('change', async (e) => {
       (parsed.paymentPlan === undefined || validPaymentPlan(parsed.paymentPlan)) &&
       (parsed.calendarPayments === undefined || (Array.isArray(parsed.calendarPayments) && parsed.calendarPayments.every(validCalendarPayment)));
     if (valid) {
-      if (!confirm('Restaurar reemplazará los datos financieros actuales. ¿Ya guardaste un respaldo y deseas continuar?')) return;
+      if (!confirm(`Restaurar reemplazará los datos financieros actuales${shopping ? ' y los de Compras y recetas' : ''}. Cierra otras pestañas de la aplicación. ¿Ya descargaste un respaldo actual y deseas continuar?`)) return;
+      const previousState = state;
+      const previousShopping = localStorage.getItem(SHOPPING_KEY);
+      const previousTheme = localStorage.getItem(THEME_KEY);
       const currentRevision = Number.isSafeInteger(state.revision) ? state.revision : 0;
-      state = {
+      const restoredState = {
         ...state,
         ...parsed,
         categorias: parsed.categorias,
@@ -1012,8 +1136,33 @@ $('restoreInput').addEventListener('change', async (e) => {
         paymentPlan: parsed.paymentPlan || state.paymentPlan,
         calendarPayments: Array.isArray(parsed.calendarPayments) ? parsed.calendarPayments : state.calendarPayments
       };
-      state.revision = Math.max(currentRevision, Number.isSafeInteger(parsed.revision) ? parsed.revision : 0);
-      await saveAll(); render(); toast('Respaldo restaurado');
+      restoredState.revision = Math.max(currentRevision, Number.isSafeInteger(parsed.revision) ? parsed.revision : 0);
+      try {
+        if (shopping) localStorage.setItem(SHOPPING_KEY, JSON.stringify(shopping));
+        if (isBundle && fileData.apariencia !== null) localStorage.setItem(THEME_KEY, fileData.apariencia);
+        state = restoredState;
+        await saveAll();
+      } catch (error) {
+        state = previousState;
+        try {
+          if (previousShopping === null) localStorage.removeItem(SHOPPING_KEY);
+          else localStorage.setItem(SHOPPING_KEY, previousShopping);
+          if (previousTheme === null) localStorage.removeItem(THEME_KEY);
+          else localStorage.setItem(THEME_KEY, previousTheme);
+        } catch (rollbackError) {
+          toast('La restauración falló y no se pudieron recuperar todos los datos. Usa tu respaldo.');
+          return;
+        }
+        toast('No se pudo restaurar; se conservaron los datos anteriores');
+        return;
+      }
+      if (isBundle && fileData.apariencia !== null) {
+        const dark = fileData.apariencia === 'dark';
+        document.documentElement.dataset.theme = fileData.apariencia;
+        $('themeToggle').textContent = dark ? 'Activar modo claro' : 'Activar modo oscuro';
+        $('themeToggle').setAttribute('aria-pressed', String(dark));
+      }
+      render(); toast('Respaldo restaurado');
     } else {
       toast('Archivo JSON inválido');
     }
