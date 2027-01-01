@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#356b52">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="stylesheet" href="./agregar.css">
+<title>Añadir movimiento · Vale &amp; Isac</title>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <a class="back" href="./?seccion=movimientos">← Movimientos</a>
+    <span>Vale &amp; Isac</span>
+  </header>
+  <h1 id="formTitle">Añadir movimiento</h1>
+  <p class="caption">Registra tus movimientos en este dispositivo.</p>
+  <form id="txForm" class="card">
+    <fieldset id="formFields" disabled>
+      <label for="txTipo">Tipo</label>
+      <select id="txTipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option><option value="transferencia">Transferencia</option><option value="nota">Nota</option></select>
+      <div class="grid">
+        <div id="amountField"><label for="txMonto">Cantidad ($)</label><input id="txMonto" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00"></div>
+        <div><label for="txFecha">Fecha</label><input id="txFecha" type="date" required></div>
+      </div>
+      <div id="amountTools">
+        <div class="quick-amounts" aria-label="Cantidades rápidas"><button type="button" class="secondary" data-amount="10">$10</button><button type="button" class="secondary" data-amount="25">$25</button><button type="button" class="secondary" data-amount="50">$50</button><button type="button" class="secondary" data-amount="100">$100</button></div>
+        <details class="calculator">
+          <summary>Calculadora</summary>
+          <p class="caption">Usa la cantidad de arriba como primer número.</p>
+          <div class="calculator-controls">
+            <label>Operación<select id="operation"><option value="add">Sumar</option><option value="subtract">Restar</option><option value="multiply">Multiplicar</option><option value="divide">Dividir</option></select></label>
+            <label>Otro número<input id="operand" type="number" inputmode="decimal" step="any" placeholder="0"></label>
+            <button type="button" class="secondary" id="calculate">Calcular</button>
+          </div>
+        </details>
+      </div>
+      <div id="categoryField"><p class="field-label">Categoría</p><div id="categoryChoices" class="category-choices" role="group" aria-label="Categoría"></div><select id="txCat" class="hidden" tabindex="-1" aria-hidden="true"></select></div>
+      <div id="accountField"><label for="txCuenta">Cuenta o forma de pago (opcional)</label><input id="txCuenta" maxlength="80" placeholder="Ej. Efectivo o tarjeta"></div>
+      <div id="transferFields" class="hidden">
+        <label for="txOrigen">Cuenta de origen</label><input id="txOrigen" maxlength="80" placeholder="Ej. Cuenta corriente">
+        <label for="txDestino">Cuenta de destino</label><input id="txDestino" maxlength="80" placeholder="Ej. Ahorros">
+        <p class="caption">Una transferencia no cuenta como ingreso ni como gasto.</p>
+      </div>
+      <div id="incomeDetails" class="hidden">
+        <label for="txFuente">Fuente de ingreso (opcional)</label>
+        <input id="txFuente" maxlength="80" placeholder="Ej. Trabajo o ventas">
+        <label for="txFrecuencia">Frecuencia orientativa</label>
+        <select id="txFrecuencia"><option value="">Sin especificar</option><option value="semanal">Semanal</option><option value="quincenal">Quincenal (2 veces al mes)</option><option value="mensual">Mensual</option><option value="anual">Anual</option><option value="extraordinario">Extraordinario</option></select>
+        <p id="incomeEstimate" class="caption"></p>
+      </div>
+      <label id="noteLabel" for="txNota">Nota o descripción (opcional)</label>
+      <input id="txNota" maxlength="120" placeholder="Ej. Compra semanal o sueldo">
+      <div id="receiptFields">
+        <p class="field-label">Recibo (opcional)</p>
+        <div class="actions">
+          <label class="button secondary">Tomar foto<input id="receiptCamera" type="file" accept="image/*" capture="environment" class="hidden"></label>
+          <label class="button secondary">Elegir imagen<input id="receiptGallery" type="file" accept="image/*" class="hidden"></label>
+          <button type="button" class="secondary hidden" id="removeReceipt">Quitar recibo</button>
+        </div>
+        <img id="movementReceiptPreview" class="hidden preview" alt="Vista previa del recibo">
+      </div>
+      <div class="actions submit-actions">
+        <button id="txSubmit" type="submit">Guardar movimiento</button>
+        <a class="button secondary" href="./?seccion=movimientos">Cancelar</a>
+      </div>
+    </fieldset>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script src="./finance-storage.js"></script>
+<script src="./agregar.js"></script>
+</body>
+</html>

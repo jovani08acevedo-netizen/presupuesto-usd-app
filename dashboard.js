@@ -31,16 +31,8 @@ function renderDashboard() {
   $('kpiGastos').textContent = fmtUSD(expenses);
   $('kpiBalance').textContent = fmtUSD(income - expenses);
   $('kpiBalance').style.color = income - expenses < 0 ? 'var(--bad)' : '';
-  $('homeBalance').textContent = fmtUSD(income - expenses);
-  $('homeBalance').classList.toggle('negative', income - expenses < 0);
-  $('homePeriod').textContent = { semana: 'Semana', mes: 'Mes', ano: 'Año' }[dashboardPeriod];
-  const spendingRate = income > 0 ? expenses / income * 100 : null;
-  $('homeSpendingRate').textContent = spendingRate === null ? '—' : `${Math.round(spendingRate)} %`;
-  $('homeSpendingTrack').hidden = spendingRate === null;
-  $('homeSpendingFill').style.width = `${Math.min(100, spendingRate || 0)}%`;
-  $('homeSpendingCaption').textContent = spendingRate === null
-    ? 'Registra ingresos para comparar.'
-    : 'De los ingresos del periodo';
+  const manualBalance = state.paymentPlan?.balance;
+  $('homeBalance').textContent = manualBalance !== null && manualBalance !== undefined ? fmtUSD(manualBalance) : '—';
   $('savingsTotal').textContent = fmtUSD(state.metas.reduce((sum, goal) => sum + (Number(goal.actual) || 0), 0));
   $('movementCount').textContent = String(movements.length);
   const lastDay = endKey < fechaHoy ? endKey : fechaHoy;
@@ -170,7 +162,6 @@ function renderSafeSpend() {
   $('planIncome').value = plan.income ?? '';
   $('planReserve').value = plan.reserve ?? 0;
   $('safeSpendAmount').textContent = configured ? fmtUSD(Math.max(0, available)) : '—';
-  $('homeSafeSpend').textContent = configured ? fmtUSD(Math.max(0, available)) : '—';
   $('safeSpendCaption').textContent = configured
     ? available < 0
       ? `Hay ${fmtUSD(Math.abs(available))} de pagos y reserva por encima del saldo indicado.`
@@ -218,19 +209,8 @@ function dateKeyUTC(key) {
   return Date.UTC(year, month - 1, day);
 }
 
-function updateIncomeDetails() {
-  const isIncome = $('txTipo').value === 'ingreso';
-  $('incomeDetails').classList.toggle('hidden', !isIncome);
-  const amount = Number($('txMonto').value);
-  const annualFactor = { semanal: 52, quincenal: 24, mensual: 12, anual: 1 }[$('txFrecuencia').value];
-  $('incomeEstimate').textContent = isIncome && amount > 0 && annualFactor
-    ? `Si este importe se repite: aprox. ${fmtUSD(amount * annualFactor / 12)} al mes y ${fmtUSD(amount * annualFactor)} al año. No crea ingresos automáticos.`
-    : 'La frecuencia es informativa; los ingresos variables se registran individualmente.';
-}
-
 function initDashboard() {
   $('weekDate').value = fechaHoy;
-  updateIncomeDetails();
   document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => {
     dashboardPeriod = button.dataset.period;
     document.querySelectorAll('[data-period]').forEach(item => {
@@ -246,24 +226,8 @@ function initDashboard() {
     const button = event.target.closest('[data-chart-label]');
     if (button) $('chartDetail').textContent = `${button.dataset.chartLabel}: ingresos ${fmtUSD(button.dataset.chartIncome)} · gastos ${fmtUSD(button.dataset.chartExpenses)}.`;
   });
-  document.querySelectorAll('[data-quick-type]').forEach(button => button.addEventListener('click', () => {
-    if ($('txEditId').value) {
-      toast('Termina o cancela la edición antes de añadir otro movimiento');
-    } else {
-      $('txTipo').value = button.dataset.quickType;
-      render();
-      updateIncomeDetails();
-    }
-    $('txForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('txMonto').focus({ preventScroll: true });
-  }));
   document.querySelectorAll('[data-shortcut]').forEach(button => button.addEventListener('click', () => {
-    const target = button.dataset.shortcut;
-    const tab = target === 'metas' ? 'metas' : target === 'analisis' || target === 'presupuesto' ? 'analisis' : 'inicio';
-    document.querySelector(`.tab[data-tab="${tab}"]`).click();
-    const destination = target === 'nuevo' ? $('txForm') : target === 'movimientos' ? $('txList') : target === 'presupuesto' ? $('limitsList') : target === 'plan' ? $('safeSpendCard') : $('tab-' + tab);
-    destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (target === 'nuevo') $('txMonto').focus({ preventScroll: true });
+    openSection(button.dataset.shortcut);
   }));
   const applyTheme = dark => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';

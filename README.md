@@ -5,7 +5,9 @@ Los datos financieros permanecen en el navegador de cada dispositivo; no se sinc
 
 El panorama muestra ingresos registrados menos gastos registrados, no el saldo de una cuenta bancaria.
 Las metas se registran por separado y sus aportes no se descuentan automáticamente de ese balance.
-Las vistas por semana, mes y año afectan al panorama; los movimientos, límites y análisis conservan el mes seleccionado.
+Las vistas por semana, mes y año afectan al panorama en Análisis; los límites y análisis conservan el mes seleccionado.
+La barra inferior reúne Inicio, Movimientos, Agregar, Presupuesto y Más. El botón Agregar abre
+una página propia; desde Más se accede a metas, pagos, análisis, compras y ajustes.
 El gráfico compara los seis meses que terminan en el mes seleccionado.
 
 La frecuencia de cada ingreso es orientativa. Las proyecciones suponen que ese importe se repite
@@ -23,6 +25,8 @@ Conserva copias externas para protegerte de pérdida del navegador.
 Al registrar un gasto se puede adjuntar una fotografía del recibo desde la cámara o la galería.
 La imagen se reduce y se guarda con el movimiento; puede consultarse desde la lista y se incluye
 en el respaldo JSON. Las fotos ocupan espacio del dispositivo y no se incluyen en el CSV.
+También se pueden registrar transferencias entre cuentas y notas. Las transferencias y notas no
+cuentan como ingresos ni gastos; las cuentas se guardan como texto, sin conexión bancaria.
 La lista de movimientos permite buscar en todo el historial y filtrar por tipo, categoría y fechas.
 Las nuevas aportaciones a metas guardan su fecha e importe; los totales anteriores se conservan,
 pero sus aportaciones individuales no pueden reconstruirse si no se habían registrado.
