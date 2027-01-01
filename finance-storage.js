@@ -68,28 +68,46 @@ const FinanceStorage = (() => {
   }
 
   async function save(state) {
-    state.revision = (Number.isSafeInteger(state.revision) ? state.revision : 0) + 1;
-    const raw = JSON.stringify(state);
-    let localSaved = false;
-    try { localStorage.setItem(key, raw); localSaved = true; } catch (_) {}
     const write = queue.catch(() => {}).then(async () => {
-      const db = await openDB();
-      try {
-        const tx = db.transaction(store, 'readwrite');
-        tx.objectStore(store).put(JSON.parse(raw), 'main');
-        await new Promise((resolve, reject) => {
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error || new Error('No se pudo guardar en IndexedDB'));
-          tx.onabort = () => reject(tx.error || new Error('El guardado fue cancelado'));
-        });
-      } finally { db.close(); }
+      const commit = async () => {
+        const latest = await load(state.mes);
+        const currentRevision = Number.isSafeInteger(state.revision) ? state.revision : 0;
+        const latestRevision = Number.isSafeInteger(latest.revision) ? latest.revision : 0;
+        if (currentRevision !== latestRevision) {
+          const error = new Error('Los datos cambiaron en otra pestaña.');
+          error.code = 'STALE_STATE';
+          throw error;
+        }
+        state.revision = currentRevision + 1;
+        const raw = JSON.stringify(state);
+        let localSaved = false;
+        try { localStorage.setItem(key, raw); localSaved = true; } catch (_) {}
+        let backupSaved = false;
+        try {
+          const db = await openDB();
+          try {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).put(JSON.parse(raw), 'main');
+            await new Promise((resolve, reject) => {
+              tx.oncomplete = resolve;
+              tx.onerror = () => reject(tx.error || new Error('No se pudo guardar en IndexedDB'));
+              tx.onabort = () => reject(tx.error || new Error('El guardado fue cancelado'));
+            });
+            backupSaved = true;
+          } finally { db.close(); }
+        } catch (_) {}
+        if (!localSaved && !backupSaved) {
+          state.revision = currentRevision;
+          throw new Error('No se pudo guardar la información en este dispositivo.');
+        }
+        return { localSaved, backupSaved };
+      };
+      if (navigator.locks) return navigator.locks.request('valeisac-finanzas', commit);
+      return commit();
     });
     queue = write;
-    let backupSaved = false;
-    try { await write; backupSaved = true; } catch (_) {}
-    if (!localSaved && !backupSaved) throw new Error('No se pudo guardar la información en este dispositivo.');
-    return { localSaved, backupSaved };
+    return write;
   }
 
-  return { defaults, load, save };
+  return { defaults, load, save, key };
 })();

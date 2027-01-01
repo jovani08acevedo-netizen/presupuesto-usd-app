@@ -500,6 +500,8 @@ let state = FinanceStorage.defaults(mesActual);
 const $ = (id) => document.getElementById(id);
 const fmtUSD = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(n) || 0);
 let storageLoaded = false;
+let activeSaves = 0;
+let refreshPending = false;
 
 function toast(msg) {
   const el = $('toast');
@@ -512,17 +514,78 @@ function toast(msg) {
 async function saveAll() {
   if (!storageLoaded) throw new Error('No se pueden guardar datos antes de cargarlos.');
   let result;
+  activeSaves++;
   try {
     result = await FinanceStorage.save(state);
   } catch (error) {
     $('storageDot').className = 'dot warn';
-    $('storageText').textContent = 'Error al guardar';
-    toast('No se pudo guardar. Libera espacio o descarga un respaldo antes de continuar.');
+    try {
+      state = await FinanceStorage.load(mesActual);
+      render();
+      $('storageText').textContent = 'Datos actualizados';
+      toast(error.code === 'STALE_STATE'
+        ? 'Los datos cambiaron en otra pestaña. Revisa e intenta de nuevo.'
+        : 'No se pudo guardar. Se recuperaron los datos anteriores.');
+    } catch (_) {
+      storageLoaded = false;
+      $('storageText').textContent = 'Error al leer los datos';
+      toast('No se pudo guardar ni recuperar los datos. No hagas más cambios.');
+    }
     throw error;
+  } finally {
+    activeSaves--;
+    if (!activeSaves && refreshPending) {
+      refreshPending = false;
+      refreshFromStorage();
+    }
   }
   $('storageDot').className = result.localSaved && result.backupSaved ? 'dot' : 'dot warn';
   $('storageText').textContent = result.localSaved && result.backupSaved ? 'Datos guardados' : 'Copia parcial: descarga un respaldo';
 }
+
+async function refreshFromStorage() {
+  if (!storageLoaded || activeSaves) { refreshPending = true; return; }
+  try {
+    const latest = await FinanceStorage.load(mesActual);
+    if (activeSaves) { refreshPending = true; return; }
+    if ((latest.revision || 0) <= (state.revision || 0)) return;
+    const plan = state.paymentPlan || {};
+    const planDrafts = {};
+    for (const [id, key] of [['planBalance', 'balance'], ['planPayday', 'payday'], ['planIncome', 'income'], ['planReserve', 'reserve']]) {
+      if ($(id).value !== String(plan[key] ?? (key === 'reserve' ? 0 : ''))) planDrafts[id] = $(id).value;
+    }
+    const goalDrafts = new Map([...document.querySelectorAll('[data-add-goal]')].map(button =>
+      [button.dataset.addGoal, button.closest('.item').querySelector('.goal-input').value]));
+    const limitDrafts = new Map([...document.querySelectorAll('[data-cat-limit]')].filter(input => {
+      const cat = state.categorias.find(item => item.id === input.dataset.catLimit);
+      return cat && Number(input.value) !== (Number(cat.limite) || 0);
+    }).map(input => [input.dataset.catLimit, input.value]));
+    state = latest;
+    render();
+    for (const [id, value] of Object.entries(planDrafts)) $(id).value = value;
+    document.querySelectorAll('[data-add-goal]').forEach(button => {
+      if (goalDrafts.has(button.dataset.addGoal)) button.closest('.item').querySelector('.goal-input').value = goalDrafts.get(button.dataset.addGoal);
+    });
+    document.querySelectorAll('[data-cat-limit]').forEach(input => {
+      if (limitDrafts.has(input.dataset.catLimit)) input.value = limitDrafts.get(input.dataset.catLimit);
+    });
+    toast('Datos actualizados desde otra pestaña.');
+  } catch (_) {
+    $('storageDot').className = 'dot warn';
+    $('storageText').textContent = 'Error al actualizar';
+    toast('No se pudieron leer los cambios de otra pestaña.');
+  }
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === FinanceStorage.key) refreshFromStorage();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) refreshFromStorage();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') refreshFromStorage();
+});
 
 async function loadAll() {
   state = await FinanceStorage.load(mesActual);
@@ -591,10 +654,11 @@ function render() {
   $('alertsButton').setAttribute('aria-label', alerts.length ? `Ver avisos importantes: ${alerts.length}` : 'Ver avisos importantes');
   const q = ($('buscarTx').value || '').trim().toLowerCase();
   const filtroTipo = $('txFilter').value;
-  const filtroCat = $('txCategoryFilter').value;
+  const selectedFilter = $('txCategoryFilter').value;
   $('txCategoryFilter').innerHTML = '<option value="">Todas las categorías</option>' +
     state.categorias.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.emoji || '')} ${escapeHTML(c.nombre)}</option>`).join('');
-  if (state.categorias.some(c => c.id === filtroCat)) $('txCategoryFilter').value = filtroCat;
+  if (state.categorias.some(c => c.id === selectedFilter)) $('txCategoryFilter').value = selectedFilter;
+  const filtroCat = $('txCategoryFilter').value;
   const desde = $('txFrom').value;
   const hasta = $('txTo').value;
   const filtrados = state.movimientos.filter(m => {
@@ -946,7 +1010,6 @@ $('restoreInput').addEventListener('change', async (e) => {
       (parsed.calendarPayments === undefined || (Array.isArray(parsed.calendarPayments) && parsed.calendarPayments.every(validCalendarPayment)));
     if (valid) {
       if (!confirm(`Restaurar reemplazará los datos financieros actuales${shopping ? ' y los de Compras y recetas' : ''}. Cierra otras pestañas de la aplicación. ¿Ya descargaste un respaldo actual y deseas continuar?`)) return;
-      const previousState = state;
       const previousShopping = localStorage.getItem(SHOPPING_KEY);
       const previousTheme = localStorage.getItem(THEME_KEY);
       const currentRevision = Number.isSafeInteger(state.revision) ? state.revision : 0;
@@ -960,14 +1023,13 @@ $('restoreInput').addEventListener('change', async (e) => {
         paymentPlan: parsed.paymentPlan || state.paymentPlan,
         calendarPayments: Array.isArray(parsed.calendarPayments) ? parsed.calendarPayments : state.calendarPayments
       };
-      restoredState.revision = Math.max(currentRevision, Number.isSafeInteger(parsed.revision) ? parsed.revision : 0);
+      restoredState.revision = currentRevision;
       try {
         if (shopping) localStorage.setItem(SHOPPING_KEY, JSON.stringify(shopping));
         if (isBundle && fileData.apariencia !== null) localStorage.setItem(THEME_KEY, fileData.apariencia);
         state = restoredState;
         await saveAll();
       } catch (error) {
-        state = previousState;
         try {
           if (previousShopping === null) localStorage.removeItem(SHOPPING_KEY);
           else localStorage.setItem(SHOPPING_KEY, previousShopping);
@@ -977,7 +1039,9 @@ $('restoreInput').addEventListener('change', async (e) => {
           toast('La restauración falló y no se pudieron recuperar todos los datos. Usa tu respaldo.');
           return;
         }
-        toast('No se pudo restaurar; se conservaron los datos anteriores');
+        toast(error.code === 'STALE_STATE'
+          ? 'Los datos cambiaron en otra pestaña. Revisa el respaldo e intenta de nuevo.'
+          : 'No se pudo restaurar; se conservaron los datos anteriores');
         return;
       }
       if (isBundle && fileData.apariencia !== null) {

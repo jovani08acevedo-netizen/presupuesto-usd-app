@@ -202,8 +202,10 @@ $('txForm').addEventListener('submit', async event => {
       return;
     }
     location.href = './?seccion=movimientos';
-  } catch (_) {
-    message('No se pudo guardar. Revisa el espacio disponible y vuelve a intentarlo.');
+  } catch (error) {
+    message(error.code === 'STALE_STATE'
+      ? 'Los datos cambiaron en otra pestaña. Revisa el movimiento e intenta guardarlo de nuevo.'
+      : 'No se pudo guardar. Revisa el espacio disponible y vuelve a intentarlo.');
   } finally { $('txSubmit').disabled = false; }
 });
 

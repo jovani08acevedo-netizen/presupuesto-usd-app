@@ -1,6 +1,7 @@
 'use strict';
 
 let dashboardPeriod = 'mes';
+let selectedChartMonth = '';
 
 function localDateKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -48,14 +49,19 @@ function renderDashboard() {
     const key = localDateKey(date).slice(0, 7);
     const entries = state.movimientos.filter(m => (m.fecha || '').startsWith(key));
     return {
+      key,
       label: new Intl.DateTimeFormat('es', { month: 'short', year: '2-digit' }).format(date),
       income: entries.filter(m => m.tipo === 'ingreso').reduce((sum, m) => sum + Number(m.monto), 0),
       expenses: entries.filter(m => m.tipo === 'gasto').reduce((sum, m) => sum + Number(m.monto), 0)
     };
   });
   const max = Math.max(1, ...buckets.flatMap(b => [b.income, b.expenses]));
-  $('flowChart').innerHTML = buckets.map(b => `<button type="button" class="chart-month" aria-label="${escapeHTML(b.label)}: ingresos ${fmtUSD(b.income)}, gastos ${fmtUSD(b.expenses)}" data-chart-label="${escapeHTML(b.label)}" data-chart-income="${b.income}" data-chart-expenses="${b.expenses}">
+  $('flowChart').innerHTML = buckets.map(b => `<button type="button" class="chart-month" aria-label="${escapeHTML(b.label)}: ingresos ${fmtUSD(b.income)}, gastos ${fmtUSD(b.expenses)}" data-chart-key="${b.key}">
     <span class="chart-bars"><span class="chart-bar chart-income" style="height:${b.income / max * 100}%"></span><span class="chart-bar chart-expense" style="height:${b.expenses / max * 100}%"></span></span><span>${escapeHTML(b.label)}</span></button>`).join('');
+  const selected = buckets.find(bucket => bucket.key === selectedChartMonth);
+  $('chartDetail').textContent = selected
+    ? `${selected.label}: ingresos ${fmtUSD(selected.income)} · gastos ${fmtUSD(selected.expenses)}.`
+    : 'Selecciona un mes para ver sus cifras.';
   renderSafeSpend();
   renderScheduledPayments();
   renderFinancialInsights();
@@ -223,8 +229,11 @@ function initDashboard() {
   }));
   $('weekDate').addEventListener('change', renderDashboard);
   $('flowChart').addEventListener('click', event => {
-    const button = event.target.closest('[data-chart-label]');
-    if (button) $('chartDetail').textContent = `${button.dataset.chartLabel}: ingresos ${fmtUSD(button.dataset.chartIncome)} · gastos ${fmtUSD(button.dataset.chartExpenses)}.`;
+    const button = event.target.closest('[data-chart-key]');
+    if (button) {
+      selectedChartMonth = button.dataset.chartKey;
+      renderDashboard();
+    }
   });
   document.querySelectorAll('[data-shortcut]').forEach(button => button.addEventListener('click', () => {
     openSection(button.dataset.shortcut);

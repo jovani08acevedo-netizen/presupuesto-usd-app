@@ -36,3 +36,13 @@ regístralo por separado una sola vez si quieres incluirlo en los totales histó
 de gasto seguro resta del saldo que el usuario ingresó los pagos pendientes hasta la fecha de pago
 y la reserva elegida. No consulta bancos ni cuenta ingresos futuros como dinero disponible hoy.
 La proyección del próximo pago es orientativa y no contempla gastos futuros que no se hayan programado.
+
+Al eliminar un movimiento se actualizan los totales, presupuestos y gráficos que dependen de él.
+Los pagos programados son recordatorios independientes: eliminarlos no borra movimientos. Del
+mismo modo, eliminar un pago recurrente conserva los movimientos ya registrados. Las categorías
+en uso no se pueden eliminar. Compras y sus sobres son independientes de los movimientos financieros.
+
+Las pestañas abiertas actualizan los datos de este navegador cuando detectan cambios. Si una copia
+quedó desactualizada al guardar, la aplicación avisa y evita sobrescribir la información más reciente.
+En navegadores sin Web Locks, dos guardados exactamente simultáneos aún pueden entrar en conflicto;
+para evitarlo, usa una sola pestaña al hacer cambios.
